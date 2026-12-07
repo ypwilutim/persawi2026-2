@@ -3,9 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.json">
   <title>Login - Media Center</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="config.js?v=20261112"></script>
+  <script src="config.js?v=20261118a"></script>
 </head>
 <body class="bg-slate-900 text-slate-800 min-h-screen flex items-center justify-center p-4">
 
@@ -34,9 +36,7 @@
     </form>
 
     <div class="mt-6 pt-4 border-t border-slate-100 text-center space-y-2">
-      <p class="text-sm text-slate-500">Belum punya akun?
-        <a href="register.html" class="text-emerald-600 hover:underline font-medium">Daftar akun media</a>
-      </p>
+      <p class="text-xs text-slate-500">Akun media dibuat melalui tautan resmi koordinator.</p>
       <a href="public.html" class="inline-block text-sm text-emerald-600 hover:underline font-medium">Lihat Galeri Publik →</a>
     </div>
   </div>
@@ -44,7 +44,13 @@
   <script>
     const savedUser = getStoredUser();
     if (savedUser && getStoredToken()) {
-      window.location.href = savedUser.role === 'admin' ? 'admin.html' : 'media.html';
+      const roleRedirects = {
+        'admin': 'admin.html',
+        'media': 'media.html',
+        'pendamping': 'pendamping.html',
+        'juri': 'penilaian.html'
+      };
+      window.location.href = roleRedirects[savedUser.role] || 'media.html';
     }
 
     loadSiteConfig().then(cfg => {
@@ -75,7 +81,13 @@
             return;
           }
           saveSession(result.user, result.token);
-          window.location.href = result.user.role === 'admin' ? 'admin.html' : 'media.html';
+          const roleRedirects = {
+            'admin': 'admin.html',
+            'media': 'media.html',
+            'pendamping': 'pendamping.html',
+            'juri': 'penilaian.html'
+          };
+          window.location.href = roleRedirects[result.user.role] || 'media.html';
         } else {
           errorMsg.textContent = result.message;
           errorMsg.classList.remove('hidden');

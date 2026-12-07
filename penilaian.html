@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="manifest" href="manifest.json">
+  <title>Penilaian Lomba - PERSAWI 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="config.js?v=20261118a"></script>
+</head>
+<body class="bg-slate-100 min-h-screen">
+
+  <nav class="bg-slate-900 text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="font-bold text-lg">PERSAWI 2026</span>
+        <span class="text-xs bg-amber-600 px-2 py-0.5 rounded">Juri</span>
+      </div>
+      <div class="flex items-center gap-4 text-sm">
+        <a href="public.html" class="hover:text-emerald-400">Galeri</a>
+        <button id="btnLogout" class="hover:text-red-400">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Pilih Lomba -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+      <h2 class="text-lg font-bold text-slate-800 mb-3">Pilih Lomba</h2>
+      <div id="lombaList" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- Form Penilaian -->
+    <section id="formSection" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+      <h2 class="text-lg font-bold text-slate-800 mb-3" id="formTitle">Input Nilai</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Level Penilaian</label>
+          <select id="scopeSelect" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg text-sm">
+            <option value="siswa">Per Siswa</option>
+            <option value="team">Per Team</option>
+            <option value="kontingen">Per Kontingen</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1" id="targetLabel">Siswa</label>
+          <select id="targetSelect" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg text-sm"></select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Catatan (opsional)</label>
+          <input type="text" id="notesInput" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg text-sm" placeholder="Catatan untuk nilai ini">
+        </div>
+      </div>
+
+      <div id="criteriaList" class="space-y-3 mb-4"></div>
+
+      <div id="totalDisplay" class="text-right mb-4">
+        <span class="text-slate-500 text-sm">Total:</span>
+        <span id="totalValue" class="text-2xl font-bold text-emerald-600 ml-2">0</span>
+      </div>
+
+      <div id="errorMsg" class="hidden text-sm text-red-600 bg-red-50 p-3 rounded-lg mb-4"></div>
+
+      <button id="btnSubmitScore" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-6 rounded-lg transition">
+        Simpan Nilai
+      </button>
+    </section>
+
+  </main>
+
+  <script>
+    let token = '';
+    let selectedCompetition = null;
+    let selectedCriteria = [];
+    let myCompetitions = [];
+
+    // Check login
+    const user = getStoredUser();
+    token = getStoredToken();
+
+    if (!user || !token) {
+      window.location.href = 'login.html';
+    } else if (user.role !== 'juri') {
+      alert('Halaman ini hanya untuk juri.');
+      window.location.href = 'login.html';
+    }
+
+    loadSiteConfig().then(cfg => {
+      document.querySelector('nav .font-bold').textContent = cfg.EVENT_NAME || 'PERSAWI 2026';
+    });
+
+    // -------------------------------------------------------------------
+    // Load juri's assigned competitions
+    // -------------------------------------------------------------------
+    async function loadMyCompetitions() {
+      const res = await apiGet('getCompetitions', {});
+      if (res.status === 'success') {
+        const allComps = res.data || [];
+        // Filter to only assigned competitions
+        const scoresRes = await apiGet('getScores', { token: token });
+        const assignedCompIds = new Set();
+        if (scoresRes.status === 'success') {
+          // If juri has scores, they're assigned
+          scoresRes.data.forEach(s => assignedCompIds.add(s.competition_id));
+        }
+        // For now, show all active competitions (juri assignment check happens on submit)
+        myCompetitions = allComps;
+        renderLombaList(allComps);
+      }
+    }
+
+    function renderLombaList(competitions) {
+      const container = document.getElementById('lombaList');
+      container.innerHTML = competitions.map(c => `
+        <button onclick="selectCompetition('${c.id}')" class="text-left border border-slate-200 rounded-lg p-3 hover:border-emerald-500 hover:bg-emerald-50 transition">
+          <span class="font-semibold text-sm">${escapeHtml(c.nama)}</span>
+          <div class="text-xs text-slate-500 mt-1">${escapeHtml(c.kategori)}</div>
+          <div class="text-xs text-slate-400 mt-1">${(c.criteria || []).map(cr => escapeHtml(cr.name) + ' (' + cr.max_score + ')').join(', ')}</div>
+        </button>
+      `).join('');
+    }
+
+    function selectCompetition(compId) {
+      selectedCompetition = myCompetitions.find(c => c.id === compId);
+      if (!selectedCompetition) return;
+
+      document.getElementById('formTitle').textContent = 'Input Nilai: ' + selectedCompetition.nama;
+      document.getElementById('formSection').classList.remove('hidden');
+      selectedCriteria = selectedCompetition.criteria || [];
+
+      renderCriteria();
+      updateTarget();
+      updateTotal();
+
+      // Scroll to form
+      document.getElementById('formSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function renderCriteria() {
+      const container = document.getElementById('criteriaList');
+      container.innerHTML = selectedCriteria.map((c, i) => `
+        <div class="flex items-center justify-between border border-slate-200 rounded-lg p-3">
+          <div>
+            <span class="font-medium text-sm">${escapeHtml(c.name)}</span>
+            <span class="text-xs text-slate-500 ml-2">Max: ${c.max_score}</span>
+          </div>
+          <input type="number" class="criteria-input w-24 px-3 py-1.5 border border-slate-300 rounded text-sm text-right"
+                 data-idx="${i}" min="0" max="${c.max_score}" step="0.5" value="0"
+                 oninput="updateTotal()">
+        </div>
+      `).join('');
+    }
+
+    function updateTotal() {
+      const inputs = document.querySelectorAll('.criteria-input');
+      let total = 0;
+      inputs.forEach(inp => {
+        total += parseFloat(inp.value) || 0;
+      });
+      document.getElementById('totalValue').textContent = total.toFixed(1);
+    }
+
+    async function updateTarget() {
+      const scope = document.getElementById('scopeSelect').value;
+      const select = document.getElementById('targetSelect');
+      const label = document.getElementById('targetLabel');
+
+      select.innerHTML = '<option value="">Memuat...</option>';
+
+      if (scope === 'siswa') {
+        label.textContent = 'Siswa';
+        // Load all participants (admin endpoint or we need a public one)
+        // For now, use a simple approach - load via getParticipants
+        const res = await apiGet('getParticipants', { token: token });
+        if (res.status === 'success') {
+          select.innerHTML = '<option value="">Pilih siswa</option>' +
+            res.data.map(p => `<option value="${p.id}">${escapeHtml(p.nama)} (${escapeHtml(p.kelas)})</option>`).join('');
+        }
+      } else if (scope === 'team') {
+        label.textContent = 'Team';
+        const res = await apiGet('getTeams', { token: token });
+        if (res.status === 'success') {
+          select.innerHTML = '<option value="">Pilih team</option>' +
+            res.data.map(t => `<option value="${t.id}">${escapeHtml(t.nama)}</option>`).join('');
+        }
+      } else if (scope === 'kontingen') {
+        label.textContent = 'Kontingen';
+        const res = await apiGet('getRegistrations', { token: token });
+        if (res.status === 'success') {
+          select.innerHTML = '<option value="">Pilih kontingen</option>' +
+            res.data.map(r => `<option value="${r.id}">${escapeHtml(r.sekolah)}</option>`).join('');
+        }
+      }
+    }
+
+    // -------------------------------------------------------------------
+    // Submit score
+    // -------------------------------------------------------------------
+    document.getElementById('scopeSelect').addEventListener('change', updateTarget);
+
+    document.getElementById('btnSubmitScore').addEventListener('click', async function () {
+      const btn = this;
+      const errorEl = document.getElementById('errorMsg');
+      errorEl.classList.add('hidden');
+
+      if (!selectedCompetition) {
+        errorEl.textContent = 'Pilih lomba terlebih dahulu.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      const scope = document.getElementById('scopeSelect').value;
+      const targetId = document.getElementById('targetSelect').value;
+      const notes = document.getElementById('notesInput').value.trim();
+
+      if (!targetId) {
+        errorEl.textContent = 'Pilih target penilaian.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      // Collect criteria scores
+      const criteriaScores = {};
+      const inputs = document.querySelectorAll('.criteria-input');
+      let hasInvalidScore = false;
+      inputs.forEach((inp, i) => {
+        const cname = selectedCriteria[i].name;
+        const val = parseFloat(inp.value) || 0;
+        const max = selectedCriteria[i].max_score;
+        if (val < 0 || val > max) {
+          hasInvalidScore = true;
+        }
+        criteriaScores[cname] = val;
+      });
+
+      if (hasInvalidScore) {
+        errorEl.textContent = 'Ada nilai yang melebihi batas maksimal.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      try {
+        const payload = {
+          action: 'addScore',
+          token: token,
+          competition_id: selectedCompetition.id,
+          scope: scope,
+          criteria_scores: criteriaScores,
+          notes: notes
+        };
+
+        if (scope === 'siswa') payload.participant_id = targetId;
+        else if (scope === 'team') payload.team_id = targetId;
+        else if (scope === 'kontingen') payload.registration_id = targetId;
+
+        const res = await apiPost(payload);
+
+        if (res.status === 'success') {
+          errorEl.className = 'text-sm text-emerald-600 bg-emerald-50 p-3 rounded-lg';
+          errorEl.textContent = `Nilai berhasil disimpan. Total: ${res.total}`;
+          errorEl.classList.remove('hidden');
+
+          // Reset form
+          document.getElementById('notesInput').value = '';
+          inputs.forEach(inp => inp.value = 0);
+          updateTotal();
+        } else {
+          errorEl.className = 'text-sm text-red-600 bg-red-50 p-3 rounded-lg';
+          errorEl.textContent = res.message || 'Gagal menyimpan nilai.';
+          errorEl.classList.remove('hidden');
+        }
+      } catch (err) {
+        errorEl.className = 'text-sm text-red-600 bg-red-50 p-3 rounded-lg';
+        errorEl.textContent = 'Gagal terhubung ke server.';
+        errorEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Nilai';
+      }
+    });
+
+    // -------------------------------------------------------------------
+    // Offline Score Queue (IndexedDB)
+    // -------------------------------------------------------------------
+    let offlineDb = null;
+    function openOfflineDb() {
+      return new Promise(function (resolve, reject) {
+        if (!('indexedDB' in window)) { reject(new Error('IndexedDB not available')); return; }
+        const req = indexedDB.open('persawi-offline', 1);
+        req.onupgradeneeded = function (e) {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('pending_scores')) {
+            db.createObjectStore('pending_scores', { keyPath: 'id', autoIncrement: true });
+          }
+        };
+        req.onsuccess = function (e) { offlineDb = e.target.result; resolve(offlineDb); };
+        req.onerror = function (e) { reject(e.target.error); };
+      });
+    }
+
+    function queueScoreOffline(payload) {
+      return openOfflineDb().then(function (db) {
+        return new Promise(function (resolve, reject) {
+          const tx = db.transaction('pending_scores', 'readwrite');
+          const store = tx.objectStore('pending_scores');
+          store.add({ payload: payload, queued_at: new Date().toISOString() });
+          tx.oncomplete = function () { resolve(); };
+          tx.onerror = function (e) { reject(e.target.error); };
+        });
+      });
+    }
+
+    function getPendingScores() {
+      return openOfflineDb().then(function (db) {
+        return new Promise(function (resolve, reject) {
+          const tx = db.transaction('pending_scores', 'readonly');
+          const store = tx.objectStore('pending_scores');
+          const req = store.getAll();
+          req.onsuccess = function (e) { resolve(e.target.result || []); };
+          req.onerror = function (e) { reject(e.target.error); };
+        });
+      });
+    }
+
+    function clearPendingScores() {
+      return openOfflineDb().then(function (db) {
+        return new Promise(function (resolve, reject) {
+          const tx = db.transaction('pending_scores', 'readwrite');
+          const store = tx.objectStore('pending_scores');
+          store.clear();
+          tx.oncomplete = function () { resolve(); };
+          tx.onerror = function (e) { reject(e.target.error); };
+        });
+      });
+    }
+
+    async function syncPendingScores() {
+      if (!navigator.onLine) return;
+      try {
+        const pending = await getPendingScores();
+        if (pending.length === 0) return;
+        let synced = 0;
+        for (const item of pending) {
+          try {
+            const res = await apiPost(item.payload);
+            if (res.status === 'success') synced++;
+          } catch (e) { /* skip, retry later */ }
+        }
+        if (synced > 0) {
+          await clearPendingScores();
+          console.log('Synced ' + synced + ' pending scores');
+        }
+      } catch (e) {
+        console.error('Sync failed:', e);
+      }
+    }
+
+    // -------------------------------------------------------------------
+    // Modified submit: queue offline if no connection
+    // -------------------------------------------------------------------
+    const _origSubmit = document.getElementById('btnSubmitScore').onclick;
+    document.getElementById('btnSubmitScore').removeEventListener('click', _origSubmit);
+
+    document.getElementById('btnSubmitScore').addEventListener('click', async function () {
+      const btn = this;
+      const errorEl = document.getElementById('errorMsg');
+      errorEl.classList.add('hidden');
+
+      if (!selectedCompetition) {
+        errorEl.textContent = 'Pilih lomba terlebih dahulu.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      const scope = document.getElementById('scopeSelect').value;
+      const targetId = document.getElementById('targetSelect').value;
+      const notes = document.getElementById('notesInput').value.trim();
+
+      if (!targetId) {
+        errorEl.textContent = 'Pilih target penilaian.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      const criteriaScores = {};
+      const inputs = document.querySelectorAll('.criteria-input');
+      let hasInvalidScore = false;
+      inputs.forEach((inp, i) => {
+        const cname = selectedCriteria[i].name;
+        const val = parseFloat(inp.value) || 0;
+        const max = selectedCriteria[i].max_score;
+        if (val < 0 || val > max) hasInvalidScore = true;
+        criteriaScores[cname] = val;
+      });
+
+      if (hasInvalidScore) {
+        errorEl.textContent = 'Ada nilai yang melebihi batas maksimal.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      const payload = {
+        action: 'addScore',
+        token: token,
+        competition_id: selectedCompetition.id,
+        scope: scope,
+        criteria_scores: criteriaScores,
+        notes: notes
+      };
+      if (scope === 'siswa') payload.participant_id = targetId;
+      else if (scope === 'team') payload.team_id = targetId;
+      else if (scope === 'kontingen') payload.registration_id = targetId;
+
+      try {
+        if (!navigator.onLine) {
+          // Offline: queue locally
+          await queueScoreOffline(payload);
+          errorEl.className = 'text-sm text-amber-600 bg-amber-50 p-3 rounded-lg';
+          errorEl.textContent = 'Offline - nilai disimpan lokal. Akan disinkronkan saat online.';
+          errorEl.classList.remove('hidden');
+          // Reset form
+          document.getElementById('notesInput').value = '';
+          inputs.forEach(inp => inp.value = 0);
+          updateTotal();
+        } else {
+          const res = await apiPost(payload);
+          if (res.status === 'success') {
+            errorEl.className = 'text-sm text-emerald-600 bg-emerald-50 p-3 rounded-lg';
+            errorEl.textContent = 'Nilai berhasil disimpan. Total: ' + res.total;
+            errorEl.classList.remove('hidden');
+            document.getElementById('notesInput').value = '';
+            inputs.forEach(inp => inp.value = 0);
+            updateTotal();
+          } else {
+            errorEl.className = 'text-sm text-red-600 bg-red-50 p-3 rounded-lg';
+            errorEl.textContent = res.message || 'Gagal menyimpan nilai.';
+            errorEl.classList.remove('hidden');
+          }
+        }
+      } catch (err) {
+        // Network error: queue offline
+        try {
+          await queueScoreOffline(payload);
+          errorEl.className = 'text-sm text-amber-600 bg-amber-50 p-3 rounded-lg';
+          errorEl.textContent = 'Koneksi gagal - nilai disimpan lokal. Akan disinkronkan saat online.';
+          errorEl.classList.remove('hidden');
+          document.getElementById('notesInput').value = '';
+          inputs.forEach(inp => inp.value = 0);
+          updateTotal();
+        } catch (e) {
+          errorEl.className = 'text-sm text-red-600 bg-red-50 p-3 rounded-lg';
+          errorEl.textContent = 'Gagal menyimpan: ' + err.message;
+          errorEl.classList.remove('hidden');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Nilai';
+      }
+    });
+
+    // -------------------------------------------------------------------
+    // Sync on reconnect
+    // -------------------------------------------------------------------
+    window.addEventListener('online', function () {
+      syncPendingScores();
+    });
+
+    // Sync on page load
+    syncPendingScores();
+
+    // -------------------------------------------------------------------
+    // Logout
+    // -------------------------------------------------------------------
+    document.getElementById('btnLogout').addEventListener('click', function () {
+      clearSession();
+      window.location.href = 'login.html';
+    });
+
+    // -------------------------------------------------------------------
+    // Init
+    // -------------------------------------------------------------------
+    loadMyCompetitions();
+  </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+[
+  {
+    "AllowedOrigins": ["https://persawi.ypwilutim.com"],
+    "AllowedMethods": ["GET", "PUT", "POST", "HEAD", "DELETE"],
+    "AllowedHeaders": ["*"],
+    "ExposeHeaders": ["ETag", "Content-Length"],
+    "MaxAgeSeconds": 3600
+  }
+]

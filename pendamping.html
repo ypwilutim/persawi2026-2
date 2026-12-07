@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="manifest" href="manifest.json">
+  <title>Dashboard Pendamping - PERSAWI 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="config.js?v=20261118a"></script>
+</head>
+<body class="bg-slate-100 min-h-screen">
+
+  <nav class="bg-slate-900 text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="font-bold text-lg">PERSAWI 2026</span>
+        <span class="text-xs bg-emerald-600 px-2 py-0.5 rounded">Pendamping</span>
+      </div>
+      <div class="flex items-center gap-4 text-sm">
+        <button id="btnLogout" class="hover:text-red-400">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Profil Kontingen -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+      <h2 class="text-lg font-bold text-slate-800 mb-3">Profil Kontingen</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+        <div><span class="text-slate-500">Sekolah:</span> <span id="infoSekolah" class="font-medium">-</span></div>
+        <div><span class="text-slate-500">Pendamping:</span> <span id="infoPendamping" class="font-medium">-</span></div>
+        <div><span class="text-slate-500">WhatsApp:</span> <span id="infoTelepon" class="font-medium">-</span></div>
+      </div>
+    </section>
+
+    <!-- 1. Nilai Lomba (paling atas) -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+      <h2 class="text-lg font-bold text-slate-800 mb-4">Nilai Lomba</h2>
+      <div id="nilaiCards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- 2. Jadwal Lomba (urutan kedua) -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+      <h2 class="text-lg font-bold text-slate-800 mb-4">Jadwal Lomba</h2>
+      <div id="jadwalCards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- 3. Daftar Siswa -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-bold text-slate-800">Daftar Siswa</h2>
+        <button id="btnShowAddSiswa" class="text-sm bg-emerald-600 text-white px-3 py-1.5 rounded hover:bg-emerald-700">+ Tambah Siswa</button>
+      </div>
+      <div id="siswaCards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- 4. Team / Regu -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-bold text-slate-800">Team / Regu</h2>
+        <button id="btnShowAddTeam" class="text-sm bg-emerald-600 text-white px-3 py-1.5 rounded hover:bg-emerald-700">+ Buat Team</button>
+      </div>
+      <div id="teamCards" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- Modal: Tambah Siswa -->
+  <div id="modalAddSiswa" class="hidden fixed inset-0 z-50 bg-black/60 p-4 flex items-center justify-center">
+    <div class="bg-white rounded-2xl w-full max-w-2xl shadow-xl max-h-[90vh] overflow-y-auto">
+      <div class="px-5 py-4 border-b flex items-center justify-between">
+        <h3 class="font-semibold">Tambah Siswa</h3>
+        <button type="button" id="closeAddSiswa" class="w-8 h-8 rounded-lg hover:bg-slate-100">&times;</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Nama Siswa *</label>
+            <input type="text" id="addNama" class="w-full px-3 py-2 border border-slate-300 rounded text-sm" placeholder="Nama lengkap">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Kelas *</label>
+            <input type="text" id="addKelas" class="w-full px-3 py-2 border border-slate-300 rounded text-sm" placeholder="Contoh: 7A">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Ukuran Baju</label>
+            <select id="addUkuran" class="w-full px-3 py-2 border border-slate-300 rounded text-sm">
+              <option value="">Pilih ukuran</option>
+              <option value="XS">XS</option>
+              <option value="S">S</option>
+              <option value="M">M</option>
+              <option value="L">L</option>
+              <option value="XL">XL</option>
+              <option value="XXL">XXL</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Jenis Lomba *</label>
+            <div class="border border-slate-200 rounded p-2 max-h-32 overflow-y-auto space-y-1" id="addLombaList">
+              <p class="text-xs text-slate-400">Memuat lomba...</p>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Foto 3x4</label>
+            <input type="file" id="addFoto" class="w-full text-xs border border-slate-300 rounded file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:bg-emerald-50 file:text-emerald-700" accept="image/*">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Surat Izin Orang Tua <span class="text-slate-400">(opsional)</span></label>
+            <input type="file" id="addSurat" class="w-full text-xs border border-slate-300 rounded file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:bg-emerald-50 file:text-emerald-700" accept="image/*,application/pdf">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Kartu Keluarga <span class="text-slate-400">(opsional)</span></label>
+            <input type="file" id="addKk" class="w-full text-xs border border-slate-300 rounded file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:bg-emerald-50 file:text-emerald-700" accept="image/*,application/pdf">
+          </div>
+        </div>
+        <div id="addMsg" class="hidden text-sm p-3 rounded-lg"></div>
+        <div class="flex gap-2">
+          <button type="button" id="btnAddSiswa" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 px-4 rounded-lg transition">
+            Tambah Siswa
+          </button>
+          <button type="button" id="btnCloseAddSiswa" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-2 px-4 rounded-lg transition">
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Buat Team -->
+  <div id="modalAddTeam" class="hidden fixed inset-0 z-50 bg-black/60 p-4 flex items-center justify-center">
+    <div class="bg-white rounded-2xl w-full max-w-md shadow-xl">
+      <div class="px-5 py-4 border-b flex items-center justify-between">
+        <h3 class="font-semibold">Buat Team / Regu</h3>
+        <button type="button" id="closeAddTeam" class="w-8 h-8 rounded-lg hover:bg-slate-100">&times;</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Lomba</label>
+          <select id="teamLomba" class="w-full px-3 py-2 border border-slate-300 rounded text-sm">
+            <option value="">Pilih lomba</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Nama Team</label>
+          <input type="text" id="teamNama" class="w-full px-3 py-2 border border-slate-300 rounded text-sm" placeholder="Contoh: Regu LKBB Malili">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Pilih Anggota Team (siswa yang terdaftar di lomba ini)</label>
+          <div id="teamMemberList" class="border border-slate-200 rounded p-2 max-h-48 overflow-y-auto space-y-1">
+            <p class="text-xs text-slate-400">Pilih lomba terlebih dahulu.</p>
+          </div>
+        </div>
+        <div id="teamMsg" class="hidden text-sm p-3 rounded-lg"></div>
+        <div class="flex gap-2">
+          <button type="button" id="btnSubmitTeam" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 px-4 rounded-lg transition">
+            Buat Team
+          </button>
+          <button type="button" id="btnCloseAddTeam" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-2 px-4 rounded-lg transition">
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let token = '';
+    let myRegistration = null;
+    let competitions = [];
+
+    // Check login
+    const user = getStoredUser();
+    token = getStoredToken();
+
+    if (!user || !token) {
+      window.location.href = 'login.html';
+    } else if (user.role !== 'pendamping') {
+      alert('Halaman ini hanya untuk pendamping.');
+      window.location.href = 'login.html';
+    }
+
+    loadSiteConfig().then(cfg => {
+      document.querySelector('nav .font-bold').textContent = cfg.EVENT_NAME || 'PERSAWI 2026';
+    });
+
+    // Load competitions
+    apiGet('getCompetitions').then(res => {
+      if (res.status === 'success') {
+        competitions = res.data || [];
+        renderLombaCheckboxes();
+        renderTeamLombaOptions();
+      }
+    });
+
+    function renderLombaCheckboxes() {
+      const container = document.getElementById('addLombaList');
+      if (competitions.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-400">Belum ada lomba.</p>';
+        return;
+      }
+      container.innerHTML = competitions.map(c =>
+        `<label class="flex items-center gap-1 text-xs">
+          <input type="checkbox" class="add-lomba-check" value="${escapeHtml(c.id)}">
+          <span>${escapeHtml(c.nama)}</span>
+        </label>`
+      ).join('');
+    }
+
+    function renderTeamLombaOptions() {
+      const select = document.getElementById('teamLomba');
+      select.innerHTML = '<option value="">Pilih lomba</option>' +
+        competitions.map(c => `<option value="${c.id}">${escapeHtml(c.nama)}</option>`).join('');
+    }
+
+    // -------------------------------------------------------------------
+    // Load data
+    // -------------------------------------------------------------------
+    async function loadData() {
+      const regRes = await apiGet('getMyRegistration', { token: token });
+      if (regRes.status === 'success') {
+        myRegistration = regRes.registration;
+        document.getElementById('infoSekolah').textContent = myRegistration.sekolah;
+        document.getElementById('infoPendamping').textContent = myRegistration.pendamping_nama;
+        document.getElementById('infoTelepon').textContent = myRegistration.pendamping_telepon;
+      }
+      await loadSiswa();
+      await loadTeams();
+      await loadJadwal();
+      await loadNilai();
+    }
+
+    async function loadSiswa() {
+      const res = await apiGet('getMyParticipants', { token: token });
+      const container = document.getElementById('siswaCards');
+      if (res.status !== 'success' || res.data.length === 0) {
+        container.innerHTML = '<p class="text-sm text-slate-400 col-span-full">Belum ada siswa. Klik "+ Tambah Siswa" untuk mendaftarkan.</p>';
+        return;
+      }
+      container.innerHTML = res.data.map(s => `
+        <div class="border border-slate-200 rounded-lg p-3">
+          <div class="flex justify-between items-start">
+            <div>
+              <span class="font-semibold text-sm">${escapeHtml(s.nama)}</span>
+              <span class="text-xs text-slate-500 ml-2">${escapeHtml(s.kelas)}</span>
+            </div>
+            <button onclick="deleteSiswa('${s.id}')" class="text-xs text-red-500 hover:underline">Hapus</button>
+          </div>
+          <div class="text-xs text-slate-600 mt-2 space-y-1">
+            <div>Ukuran: ${escapeHtml(s.ukuran_baju) || '-'}</div>
+            <div>Lomba: ${(s.lomba || []).map(l => escapeHtml(l)).join(', ') || '-'}</div>
+            <div class="flex gap-2 mt-2">
+              ${s.foto_url ? `<a href="/api.php?action=downloadPendaftaranFile&token=${token}&path=${encodeURIComponent(s.foto_url.replace('/uploads/', ''))}" target="_blank" class="text-xs text-emerald-600 hover:underline">Foto</a>` : ''}
+              ${s.surat_izin_url ? `<a href="/api.php?action=downloadPendaftaranFile&token=${token}&path=${encodeURIComponent(s.surat_izin_url.replace('/uploads/', ''))}" target="_blank" class="text-xs text-emerald-600 hover:underline">Surat Izin</a>` : ''}
+              ${s.kartu_keluarga_url ? `<a href="/api.php?action=downloadPendaftaranFile&token=${token}&path=${encodeURIComponent(s.kartu_keluarga_url.replace('/uploads/', ''))}" target="_blank" class="text-xs text-emerald-600 hover:underline">KK</a>` : ''}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function loadTeams() {
+      const res = await apiGet('getTeams', { token: token });
+      const container = document.getElementById('teamCards');
+      if (res.status !== 'success' || res.data.length === 0) {
+        container.innerHTML = '<p class="text-sm text-slate-400 col-span-full">Belum ada team. Buat team untuk lomba beregu.</p>';
+        return;
+      }
+      container.innerHTML = res.data.map(t => `
+        <div class="border border-slate-200 rounded-lg p-3">
+          <div class="flex justify-between items-center">
+            <span class="font-semibold text-sm">${escapeHtml(t.nama)}</span>
+            <span class="text-xs text-slate-500">${escapeHtml(t.competition_nama)}</span>
+          </div>
+          <div class="text-xs text-slate-600 mt-2">
+            Anggota: ${t.members.map(m => escapeHtml(m.nama)).join(', ') || 'Belum ada'}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function loadJadwal() {
+      const res = await apiGet('getCompetitionSchedule', {});
+      const container = document.getElementById('jadwalCards');
+      if (res.status !== 'success' || res.data.length === 0) {
+        container.innerHTML = '<p class="text-sm text-slate-400 col-span-full">Belum ada jadwal lomba.</p>';
+        return;
+      }
+      container.innerHTML = res.data.map(s => `
+        <div class="border border-slate-200 rounded-lg p-3">
+          <span class="font-semibold text-sm">${escapeHtml(s.competition_nama)}</span>
+          <div class="text-xs text-slate-500 mt-1">
+            ${formatTanggalID(s.tanggal)} · ${formatJam(s.jam)} · ${escapeHtml(s.lokasi)}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function loadNilai() {
+      const res = await apiGet('getScores', { token: token });
+      const container = document.getElementById('nilaiCards');
+      if (res.status !== 'success' || res.data.length === 0) {
+        container.innerHTML = '<p class="text-sm text-slate-400 col-span-full">Belum ada nilai yang dipublish.</p>';
+        return;
+      }
+      container.innerHTML = res.data.map(s => `
+        <div class="border border-slate-200 rounded-lg p-3">
+          <div class="flex justify-between items-center">
+            <span class="font-semibold text-sm">${escapeHtml(s.competition_nama)}</span>
+            <span class="text-lg font-bold text-emerald-600">${s.total}</span>
+          </div>
+          <div class="text-xs text-slate-500 mt-1">
+            ${escapeHtml(s.participant_nama || s.team_nama || s.kontingen_nama || '-')} (${s.scope})
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // -------------------------------------------------------------------
+    // Modal: Tambah Siswa
+    // -------------------------------------------------------------------
+    document.getElementById('btnShowAddSiswa').addEventListener('click', function () {
+      document.getElementById('modalAddSiswa').classList.remove('hidden');
+    });
+
+    document.getElementById('closeAddSiswa').addEventListener('click', function () {
+      document.getElementById('modalAddSiswa').classList.add('hidden');
+    });
+
+    document.getElementById('btnCloseAddSiswa').addEventListener('click', function () {
+      document.getElementById('modalAddSiswa').classList.add('hidden');
+    });
+
+    document.getElementById('btnAddSiswa').addEventListener('click', async function () {
+      const btn = this;
+      const msgEl = document.getElementById('addMsg');
+      msgEl.classList.add('hidden');
+
+      const nama = document.getElementById('addNama').value.trim();
+      const kelas = document.getElementById('addKelas').value.trim();
+      const ukuran = document.getElementById('addUkuran').value.trim();
+      const lombaIds = Array.from(document.querySelectorAll('.add-lomba-check:checked')).map(cb => cb.value);
+
+      if (!nama || !kelas) {
+        msgEl.className = 'text-sm text-red-600 bg-red-50 p-3 rounded-lg';
+        msgEl.textContent = 'Nama dan kelas wajib diisi.';
+        msgEl.classList.remove('hidden');
+        return;
+      }
+
+      if (lombaIds.length === 0) {
+        msgEl.className = 'text-sm text-red-600 bg-red-50 p-3 rounded-lg';
+        msgEl.textContent = 'Pilih minimal satu lomba.';
+        msgEl.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      try {
+        const result = await apiPost({
+          action: 'addParticipants',
+          token: token,
+          participants: [{
+            nama: nama,
+            kelas: kelas,
+            ukuran_baju: ukuran,
+            lomba_ids: lombaIds,
+            foto_url: '',
+            surat_izin_url: '',
+            kartu_keluarga_url: ''
+          }]
+        });
+
+        if (result.status !== 'success') {
+          msgEl.className = 'text-sm text-red-600 bg-red-50 p-3 rounded-lg';
+          msgEl.textContent = result.message || 'Gagal menyimpan.';
+          msgEl.classList.remove('hidden');
+          btn.disabled = false;
+          btn.textContent = 'Tambah Siswa';
+          return;
+        }
+
+        const participantId = result.ids[0];
+
+        // Upload files
+        await uploadFileForSiswa(participantId, 'foto', document.getElementById('addFoto').files[0]);
+        await uploadFileForSiswa(participantId, 'surat_izin', document.getElementById('addSurat').files[0]);
+        await uploadFileForSiswa(participantId, 'kartu_keluarga', document.getElementById('addKk').files[0]);
+
+        // Reset form
+        document.getElementById('addNama').value = '';
+        document.getElementById('addKelas').value = '';
+        document.getElementById('addUkuran').value = '';
+        document.getElementById('addFoto').value = '';
+        document.getElementById('addSurat').value = '';
+        document.getElementById('addKk').value = '';
+        document.querySelectorAll('.add-lomba-check').forEach(cb => cb.checked = false);
+
+        msgEl.className = 'text-sm text-emerald-600 bg-emerald-50 p-3 rounded-lg';
+        msgEl.textContent = 'Siswa berhasil ditambahkan!';
+        msgEl.classList.remove('hidden');
+
+        await loadSiswa();
+        setTimeout(() => msgEl.classList.add('hidden'), 3000);
+      } catch (err) {
+        msgEl.className = 'text-sm text-red-600 bg-red-50 p-3 rounded-lg';
+        msgEl.textContent = 'Gagal terhubung ke server.';
+        msgEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Tambah Siswa';
+      }
+    });
+
+    async function uploadFileForSiswa(participantId, docType, file) {
+      if (!file) return;
+      const formData = new FormData();
+      formData.append('action', 'uploadPendaftaranFile');
+      formData.append('token', token);
+      formData.append('participant_id', participantId);
+      formData.append('doc_type', docType);
+      formData.append('file', file);
+      await fetch(API_URL, { method: 'POST', body: formData });
+    }
+
+    async function deleteSiswa(id) {
+      if (!confirm('Hapus siswa ini?')) return;
+      const res = await apiPost({ action: 'deleteParticipant', token: token, id: id });
+      if (res.status === 'success') {
+        await loadSiswa();
+      } else {
+        alert(res.message || 'Gagal menghapus.');
+      }
+    }
+
+    // -------------------------------------------------------------------
+    // Modal: Buat Team
+    // -------------------------------------------------------------------
+    document.getElementById('btnShowAddTeam').addEventListener('click', function () {
+      document.getElementById('modalAddTeam').classList.remove('hidden');
+      loadTeamParticipants();
+    });
+
+    document.getElementById('teamLomba').addEventListener('change', function () {
+      loadTeamParticipants();
+    });
+
+    async function loadTeamParticipants() {
+      const competitionId = document.getElementById('teamLomba').value;
+      const container = document.getElementById('teamMemberList');
+      if (!competitionId) {
+        container.innerHTML = '<p class="text-xs text-slate-400">Pilih lomba terlebih dahulu.</p>';
+        return;
+      }
+      const res = await apiGet('getMyParticipants', { token: token });
+      if (res.status !== 'success') {
+        container.innerHTML = '<p class="text-xs text-slate-400">Gagal memuat siswa.</p>';
+        return;
+      }
+      const eligible = (res.data || []).filter(p => (p.lomba_ids || []).includes(competitionId));
+      if (eligible.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-400">Tidak ada siswa yang terdaftar di lomba ini.</p>';
+        return;
+      }
+      container.innerHTML = eligible.map(p => `
+        <label class="flex items-center gap-2 text-xs py-1">
+          <input type="checkbox" class="team-member-check" value="${p.id}">
+          <span>${escapeHtml(p.nama)} (${escapeHtml(p.kelas)})</span>
+        </label>
+      `).join('');
+    }
+
+    document.getElementById('closeAddTeam').addEventListener('click', function () {
+      document.getElementById('modalAddTeam').classList.add('hidden');
+    });
+
+    document.getElementById('btnCloseAddTeam').addEventListener('click', function () {
+      document.getElementById('modalAddTeam').classList.add('hidden');
+    });
+
+    document.getElementById('btnSubmitTeam').addEventListener('click', async function () {
+      const msgEl = document.getElementById('teamMsg');
+      msgEl.classList.add('hidden');
+
+      const competitionId = document.getElementById('teamLomba').value;
+      const nama = document.getElementById('teamNama').value.trim();
+
+      if (!competitionId || !nama) {
+        msgEl.className = 'text-sm text-red-600 bg-red-50 p-3 rounded-lg';
+        msgEl.textContent = 'Lomba dan nama team wajib diisi.';
+        msgEl.classList.remove('hidden');
+        return;
+      }
+
+      const res = await apiPost({ action: 'addTeam', token: token, competition_id: competitionId, nama: nama });
+      if (res.status === 'success') {
+        const teamId = res.id;
+        const memberIds = Array.from(document.querySelectorAll('.team-member-check:checked')).map(cb => cb.value);
+        // Add members
+        for (const pid of memberIds) {
+          await apiPost({ action: 'addTeamMember', token: token, team_id: teamId, participant_id: pid });
+        }
+
+        document.getElementById('teamNama').value = '';
+        document.getElementById('teamLomba').value = '';
+        document.getElementById('teamMemberList').innerHTML = '<p class="text-xs text-slate-400">Pilih lomba terlebih dahulu.</p>';
+
+        msgEl.className = 'text-sm text-emerald-600 bg-emerald-50 p-3 rounded-lg';
+        msgEl.textContent = 'Team berhasil dibuat dengan ' + memberIds.length + ' anggota!';
+        msgEl.classList.remove('hidden');
+        setTimeout(() => {
+          msgEl.classList.add('hidden');
+          document.getElementById('modalAddTeam').classList.add('hidden');
+        }, 1500);
+        await loadTeams();
+      } else {
+        msgEl.className = 'text-sm text-red-600 bg-red-50 p-3 rounded-lg';
+        msgEl.textContent = res.message || 'Gagal membuat team.';
+        msgEl.classList.remove('hidden');
+      }
+    });
+
+    async function deleteTeam(id) {
+      if (!confirm('Hapus team ini?')) return;
+      const res = await apiPost({ action: 'deleteTeam', token: token, id: id });
+      if (res.status === 'success') {
+        await loadTeams();
+      } else {
+        alert(res.message || 'Gagal menghapus team.');
+      }
+    }
+
+    // Logout
+    document.getElementById('btnLogout').addEventListener('click', function () {
+      clearSession();
+      window.location.href = 'login.html';
+    });
+
+    // Realtime polling
+    setInterval(function () {
+      loadNilai();
+    }, 15000);
+
+    // Init
+    loadData();
+  </script>
+</body>
+</html>
