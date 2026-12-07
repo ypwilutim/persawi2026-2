@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS `competitions` (
   PRIMARY KEY (`id`),
   KEY `idx_kategori` (`kategori`),
   KEY `idx_is_active` (`is_active`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4mb4 COLLATE=utf8mb4mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================
 -- 3. Tabel: registrations (kontingen / sekolah)
@@ -45,7 +45,7 @@ CREATE TABLE IF NOT EXISTS `registrations` (
   UNIQUE KEY `idx_sekolah` (`sekolah`),
   KEY `idx_user_id` (`user_id`),
   KEY `idx_status` (`status`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4mb4 COLLATE=utf8mb4mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================
 -- 4. Tabel: participants (data siswa)
@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS `participants` (
   PRIMARY KEY (`id`),
   KEY `idx_registration` (`registration_id`),
   KEY `idx_nama` (`nama`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4mb4 COLLATE=utf8mb4mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================
 -- 5. Tabel: participant_lomba (M:N siswa <-> lomba)
@@ -75,7 +75,7 @@ CREATE TABLE IF NOT EXISTS `participant_lomba` (
   `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`participant_id`, `competition_id`),
   KEY `idx_competition` (`competition_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4mb4 COLLATE=utf8mb4mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================
 -- 6. Tabel: teams (regu per lomba, di bawah kontingen)
@@ -90,7 +90,7 @@ CREATE TABLE IF NOT EXISTS `teams` (
   PRIMARY KEY (`id`),
   KEY `idx_registration` (`registration_id`),
   KEY `idx_competition` (`competition_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4mb4 COLLATE=utf8mb4mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================
 -- 7. Tabel: team_members (anggota team)
@@ -101,7 +101,7 @@ CREATE TABLE IF NOT EXISTS `team_members` (
   `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`team_id`, `participant_id`),
   KEY `idx_participant` (`participant_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4mb4 COLLATE=utf8mb4mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================
 -- 8. Tabel: competition_schedule (jadwal lomba)
@@ -118,7 +118,7 @@ CREATE TABLE IF NOT EXISTS `competition_schedule` (
   PRIMARY KEY (`id`),
   KEY `idx_competition` (`competition_id`),
   KEY `idx_tanggal` (`tanggal`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4mb4 COLLATE=utf8mb4mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================
 -- 9. Tabel: scores (nilai per kriteria, 3 level scope)
@@ -145,7 +145,7 @@ CREATE TABLE IF NOT EXISTS `scores` (
   KEY `idx_registration` (`registration_id`),
   KEY `idx_juri` (`juri_id`),
   KEY `idx_published` (`is_published`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4mb4 COLLATE=utf8mb4mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================
 -- 10. Tabel: juri_assignments (juri di-assign ke lomba tertentu)
@@ -156,7 +156,7 @@ CREATE TABLE IF NOT EXISTS `juri_assignments` (
   `assigned_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`juri_id`, `competition_id`),
   KEY `idx_competition` (`competition_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4mb4 COLLATE=utf8mb4mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================
 -- 11. Config baru
