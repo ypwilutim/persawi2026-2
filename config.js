@@ -4,28 +4,41 @@
  * Dual-run: Backend lama (Google Apps Script) dan backend baru (PHP + MariaDB)
  * berjalan paralel. Saat cutover, ubah API_URL ke backend PHP.
  *
- * Versi: 2026-11-17 (dual-run ready)
- *
- * API URL Saat Ini: Google Apps Script (produksi live)
- * API URL Backend Baru (PHP): https://persawi.ypwilutim.com/api.php
- *                               atau https://staging.ypwilutim.com/api.php (staging)
- *
- * Cara cutover:
- * 1. Deploy backend PHP ke hosting (lihat README.md)
- * 2. Import data dari Google Sheets (lihat migrate/import_from_gs.php)
- * 3. Ubah API_URL di bawah ke URL backend PHP
- * 4. Increment ?v= di semua HTML (config.js?v=YYYYMMDD)
- * 5. Hard refresh browser
+ * Versi: 2026-12-12 (auto cache-busting ready)
  */
+
+// -------------------------------------------------------------------
+// APP VERSION - NAIKKAN SETIAP ADA UPDATE FRONTEND
+// -------------------------------------------------------------------
+const APP_VERSION = "20261212a";
+
+// Bersihkan cache data lama otomatis saat versi aplikasi naik
+(function syncAppCacheVersion() {
+  if (typeof window === 'undefined') return;
+  try {
+    const storedVersion = localStorage.getItem('persawi_app_version');
+    if (storedVersion !== APP_VERSION) {
+      [
+        'persawi_public_media_v1',
+        'persawi_public_stats_v1',
+        'persawi_public_media_v2',
+        'persawi_public_stats_v2'
+      ].forEach(function (oldKey) {
+        localStorage.removeItem(oldKey);
+      });
+      localStorage.setItem('persawi_app_version', APP_VERSION);
+    }
+  } catch (e) {}
+})();
 
 // -------------------------------------------------------------------
 // API URL - UBAH SAAT CUTOVER
 // -------------------------------------------------------------------
-// Produksi saat ini (Google Apps Script):
+// Produksi saat ini (Backend PHP):
 const API_URL = "https://persawi.ypwilutim.com/api.php";
 
-// Backend PHP (aktifkan setelah migrasi):
-// const API_URL = "https://script.google.com/macros/s/AKfycbznAQWpPSUL3onec84BOVxflR1l_UQh9hrbW4XJQSsURkMpL4B9fdtzyajchqTxxlri/exec"; // Old Google Apps Script
+// Old Google Apps Script:
+// const API_URL = "https://script.google.com/macros/s/AKfycbznAQWpPSUL3onec84BOVxflR1l_UQh9hrbW4XJQSsURkMpL4B9fdtzyajchqTxxlri/exec";
 
 // Staging PHP (untuk testing sebelum cutover):
 // const API_URL = "https://staging.ypwilutim.com/api.php";
@@ -41,7 +54,7 @@ async function apiGet(action, params) {
       url.searchParams.set(key, value);
     }
   });
-  const res = await fetch(url.toString());
+  const res = await fetch(url.toString(), { cache: 'no-store' });
   return res.json();
 }
 
@@ -174,11 +187,34 @@ function isTaskOverdue(tanggal, jam) {
 }
 
 // -------------------------------------------------------------------
-// Service Worker registration (PWA)
+// Service Worker registration (PWA dengan auto-update)
 // -------------------------------------------------------------------
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js').catch(function () {});
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
+
+    navigator.serviceWorker.register('sw.js?v=' + encodeURIComponent(APP_VERSION))
+      .then(function (reg) {
+        reg.update().catch(function () {});
+        if (reg.waiting) {
+          reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        }
+        reg.addEventListener('updatefound', function () {
+          const newWorker = reg.installing;
+          if (!newWorker) return;
+          newWorker.addEventListener('statechange', function () {
+            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+              newWorker.postMessage({ type: 'SKIP_WAITING' });
+            }
+          });
+        });
+      })
+      .catch(function () {});
   });
 }
 

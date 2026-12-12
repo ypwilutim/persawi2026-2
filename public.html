@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.json">
-  <title>Galeri Publik - Media Center</title>
+  <title>Media Center - PERSAWI 2026</title>
   <meta name="description" content="Galeri foto dan video dokumentasi PERSAWI 2026 - YPWI Luwu Timur.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Galeri Dokumentasi PERSAWI 2026">
@@ -13,176 +13,256 @@
   <meta property="og:image" content="https://persawi.ypwilutim.com/og-cover.jpg">
   <meta property="og:url" content="https://persawi.ypwilutim.com/public.html">
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="config.js?v=20261118a"></script>
+  <script src="config.js?v=20261212a"></script>
   <style>
-    html, body { max-width: 100%; overflow-x: hidden; }
+    html, body { max-width: 100%; overflow-x: hidden; background: #05070a; -webkit-tap-highlight-color: transparent; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .line-clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
-    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .reels-container { height: calc(100dvh - 112px); overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior-y: contain; }
-    .reel { position: relative; height: calc(100dvh - 112px); scroll-snap-align: start; scroll-snap-stop: always; background: #000; overflow: hidden; }
+    .line-clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .glass { background: rgba(12, 16, 24, 0.78); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+    .glass-light { background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    .reels-container { height: 100dvh; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior-y: contain; }
+    .reel { position: relative; height: 100dvh; scroll-snap-align: start; scroll-snap-stop: always; background: #000; overflow: hidden; }
     .reel video { width: 100%; height: 100%; object-fit: cover; display: block; }
-    @media (min-width: 640px) {
-      .reels-container, .reel { height: calc(100dvh - 120px); }
+    @keyframes heartPop {
+      0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+      35% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+      70% { transform: translate(-50%, -50%) scale(0.95); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1.05); opacity: 0; }
     }
-    @media (prefers-reduced-motion: reduce) {
-      .reels-container { scroll-behavior: auto; }
+    .heart-burst {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      font-size: 4.5rem; pointer-events: none; z-index: 35;
+      filter: drop-shadow(0 8px 24px rgba(0,0,0,0.65));
+      animation: heartPop 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
+    input[type="range"].sosmed-seek { -webkit-appearance: none; appearance: none; background: rgba(255,255,255,0.28); height: 3px; border-radius: 999px; }
+    input[type="range"].sosmed-seek::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 11px; height: 11px; border-radius: 50%; background: #34d399; cursor: pointer; }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen">
+<body class="bg-[#05070a] text-slate-100 min-h-screen antialiased selection:bg-emerald-500/30">
 
-  <header class="sticky top-0 z-40 bg-slate-950/95 backdrop-blur border-b border-slate-800">
-    <div class="max-w-2xl mx-auto px-3 py-2.5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2 min-w-0">
-        <div class="w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 flex items-center justify-center font-black">P</div>
+  <!-- Top Floating Header (Auto-compact & transparent on Reels) -->
+  <header id="mainHeader" class="sticky top-0 z-40 glass border-b border-white/[0.06] transition-all duration-200">
+    <div class="max-w-xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 text-slate-950 flex items-center justify-center font-black shadow-lg shadow-emerald-500/20 shrink-0">P</div>
         <div class="min-w-0">
-          <h1 class="font-bold text-slate-100 leading-tight truncate">Media Center</h1>
-          <p class="text-[10px] text-slate-500 truncate" id="eventName">PERSAWI 2026</p>
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-bold text-sm text-white tracking-tight truncate">Media Center</h1>
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>LIVE
+            </span>
+          </div>
+          <p class="text-[10px] text-slate-400 truncate" id="eventName">PERSAWI 2026</p>
         </div>
       </div>
+
       <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" onclick="shareGallery()" class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 text-sm">↗</button>
-        <button type="button" onclick="loadMedia()" class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 text-sm">⟳</button>
-        <a id="sessionLink" href="login.html" class="text-xs bg-white/10 border border-white/20 px-2.5 py-1.5 rounded-lg font-medium">Masuk</a>
+        <button type="button" id="activeFilterBadge" onclick="openFilterDrawer()" class="hidden items-center gap-1 px-2.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-semibold">
+          <span>Filter Aktif</span>
+          <span class="text-xs">×</span>
+        </button>
+        <button type="button" onclick="shareGallery()" title="Bagikan Galeri" class="w-8 h-8 rounded-full glass-light border border-white/10 text-slate-200 flex items-center justify-center text-xs hover:bg-white/15 transition">↗</button>
+        <button type="button" onclick="loadMedia(true)" title="Muat Ulang" class="w-8 h-8 rounded-full glass-light border border-white/10 text-slate-200 flex items-center justify-center text-xs hover:bg-white/15 transition">⟳</button>
+        <a id="sessionLink" href="login.html" class="text-[11px] bg-white text-slate-950 hover:bg-slate-200 px-3 py-1.5 rounded-full font-bold transition">Masuk</a>
       </div>
     </div>
   </header>
 
-  <main class="max-w-2xl mx-auto pb-12">
+  <!-- Main Content -->
+  <main id="mainContainer" class="max-w-xl mx-auto pb-28">
 
-    <section id="stories" class="flex gap-3 overflow-x-auto no-scrollbar px-4 py-3 border-b border-slate-800"></section>
-
-    <div class="sticky top-[53px] z-30 bg-slate-950/95 backdrop-blur border-b border-slate-800">
-      <div class="flex items-center justify-between gap-2 px-2 py-1.5">
-        <div class="flex items-center">
-          <button type="button" data-tab="feed" class="tab-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 text-white">Feed</button>
-          <button type="button" data-tab="reels" class="tab-btn px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-400">Reels</button>
-          <button type="button" data-tab="album" class="tab-btn px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-400">Album</button>
-        </div>
-        <button type="button" id="filterToggle" class="text-xs text-slate-400 border border-slate-700 rounded-lg px-2.5 py-1.5">Filter</button>
+    <!-- Vertical Story Cards -->
+    <section id="storiesWrapper" class="pt-3 pb-2 border-b border-white/[0.06]">
+      <div class="px-4 pb-2 flex items-center justify-between">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Sorotan Unit</span>
+        <span id="quickStatsTop" class="text-[10px] text-slate-500"></span>
       </div>
-      <div id="filterBar" class="hidden px-3 pb-3 space-y-2 border-t border-slate-800">
-        <div class="grid grid-cols-2 gap-2">
-          <select id="filterUnit" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs">
-            <option value="">Semua Unit</option>
-          </select>
-          <select id="filterKategori" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs">
-            <option value="">Semua Kategori</option>
-          </select>
-        </div>
-        <input id="searchInput" type="search" placeholder="Cari keterangan, file, atau pengunggah..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs">
-        <div id="dayTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar"></div>
-        <p id="statsLine" class="text-[10px] text-slate-500"></p>
-      </div>
-    </div>
-
-    <section id="feed" class="divide-y divide-slate-800 sm:divide-y-0 sm:space-y-4 sm:p-4"></section>
-    <div id="feedMore" class="hidden text-center mt-4 px-4">
-      <button id="loadMoreFeed" type="button" class="bg-slate-900 border border-slate-700 hover:bg-slate-800 text-xs font-semibold px-4 py-2 rounded-lg">Muat lebih banyak</button>
-    </div>
-
-    <section id="reels" class="hidden">
-      <div id="reelsContainer" class="reels-container"></div>
+      <div id="stories" class="flex gap-2.5 overflow-x-auto no-scrollbar px-4 pb-1"></div>
     </section>
 
-    <section id="album" class="hidden p-2 sm:p-4">
-      <div id="gallery" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
-      <div id="emptyState" class="hidden text-center py-16">
+    <!-- Day Quick Chips -->
+    <section id="quickDaysWrapper" class="px-4 py-2.5 border-b border-white/[0.06] flex items-center gap-2 overflow-x-auto no-scrollbar">
+      <div id="dayTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar"></div>
+    </section>
+
+    <!-- Edge-to-Edge Social Feed -->
+    <section id="feed" class="divide-y divide-white/[0.06] sm:divide-y-0 sm:space-y-5 sm:px-3 sm:pt-4"></section>
+    <div id="feedMore" class="hidden text-center mt-6 px-4">
+      <button id="loadMoreFeed" type="button" class="glass-light border border-white/10 hover:bg-white/15 text-xs font-semibold px-5 py-2.5 rounded-full">Muat lebih banyak</button>
+    </div>
+
+    <!-- Full-Screen Shorts / Reels -->
+    <section id="reels" class="hidden fixed inset-0 z-30 bg-black">
+      <div id="reelsContainer" class="reels-container max-w-xl mx-auto"></div>
+    </section>
+
+    <!-- Masonry / Bento Album Grid -->
+    <section id="album" class="hidden p-3 sm:p-4">
+      <div id="gallery" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+      <div id="emptyState" class="hidden text-center py-20">
         <p class="text-4xl mb-3">🖼️</p>
-        <p class="text-slate-400 font-medium">Belum ada dokumentasi yang ditampilkan.</p>
+        <p class="text-slate-300 font-semibold">Belum ada dokumentasi</p>
+        <p class="text-xs text-slate-500 mt-1">Coba ubah filter atau kata kunci pencarian.</p>
       </div>
-      <div class="text-center mt-4">
-        <button id="loadMore" type="button" class="hidden bg-slate-900 border border-slate-700 hover:bg-slate-800 text-xs font-semibold px-4 py-2 rounded-lg">Muat lebih banyak</button>
+      <div class="text-center mt-5">
+        <button id="loadMore" type="button" class="hidden glass-light border border-white/10 hover:bg-white/15 text-xs font-semibold px-5 py-2.5 rounded-full">Muat lebih banyak</button>
       </div>
     </section>
 
   </main>
 
-  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[80] bg-slate-800 border border-slate-700 text-slate-100 text-sm px-4 py-2.5 rounded-lg shadow-xl max-w-[90vw] text-center"></div>
+  <!-- Floating Glass Bottom Navigation Bar -->
+  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-md">
+    <div class="glass border border-white/15 rounded-full px-2 py-1.5 shadow-2xl shadow-black/80 flex items-center justify-around">
+      <button type="button" data-tab="feed" class="tab-btn flex-1 flex flex-col items-center justify-center py-1.5 rounded-full bg-emerald-500 text-slate-950 font-bold transition-all">
+        <span class="text-sm leading-none">🏠</span>
+        <span class="text-[10px] mt-0.5">Feed</span>
+      </button>
+      <button type="button" data-tab="reels" class="tab-btn flex-1 flex flex-col items-center justify-center py-1.5 rounded-full text-slate-300 hover:text-white transition-all">
+        <span class="text-sm leading-none">🎬</span>
+        <span class="text-[10px] mt-0.5">Shorts</span>
+      </button>
+      <button type="button" data-tab="album" class="tab-btn flex-1 flex flex-col items-center justify-center py-1.5 rounded-full text-slate-300 hover:text-white transition-all">
+        <span class="text-sm leading-none">🗂️</span>
+        <span class="text-[10px] mt-0.5">Album</span>
+      </button>
+      <button type="button" id="filterToggle" class="flex-1 flex flex-col items-center justify-center py-1.5 rounded-full text-slate-300 hover:text-white transition-all relative">
+        <span class="text-sm leading-none">🔍</span>
+        <span class="text-[10px] mt-0.5">Filter</span>
+        <span id="filterDot" class="hidden absolute top-1.5 right-6 w-2 h-2 rounded-full bg-emerald-400"></span>
+      </button>
+    </div>
+  </nav>
 
-  <div id="lightbox" class="fixed inset-0 z-[75] hidden bg-black/95 p-4 md:p-8">
-    <div class="max-w-5xl mx-auto h-full flex flex-col">
-      <div class="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-4 pb-3">
-        <div class="min-w-0">
-          <h3 class="font-semibold text-white truncate" id="lightboxTitle"></h3>
-          <p class="text-xs text-slate-400 mt-1" id="lightboxMeta"></p>
-          <p class="text-[11px] text-slate-500 mt-1" id="lightboxStats"></p>
+  <!-- Filter & Search Bottom Sheet Drawer -->
+  <div id="filterDrawer" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end justify-center">
+    <div class="w-full max-w-xl bg-[#0d111a] border-t border-white/15 rounded-t-3xl p-5 pb-8 space-y-4 shadow-2xl">
+      <div class="w-10 h-1 rounded-full bg-white/20 mx-auto mb-1"></div>
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-white text-base">Cari & Filter Dokumentasi</h3>
+          <p id="statsLine" class="text-[11px] text-slate-400 mt-0.5"></p>
         </div>
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 self-end sm:self-auto">
-          <button type="button" data-like-current title="Suka" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 text-white text-base leading-none">🤍</button>
-          <button type="button" data-comment-current title="Komentar" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 text-white text-base leading-none">💬</button>
-          <button type="button" data-share-current title="Bagikan" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 text-white text-base leading-none">↗</button>
-          <button type="button" data-download-current title="Unduh file" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 text-white text-base leading-none">↓</button>
-          <button type="button" data-lightbox-play title="Putar slideshow" class="hidden w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 text-white text-base leading-none">▶</button>
-          <button type="button" data-lightbox-fullscreen title="Layar penuh" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 text-white text-base leading-none">⛶</button>
-          <button data-close-lightbox title="Tutup" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 text-white text-lg leading-none">&times;</button>
+        <button type="button" onclick="closeFilterDrawer()" class="w-8 h-8 rounded-full glass-light text-slate-300 flex items-center justify-center text-lg">×</button>
+      </div>
+
+      <div class="relative">
+        <input id="searchInput" type="search" placeholder="Cari keterangan, nama file, unit, pengunggah..." class="w-full bg-white/[0.06] border border-white/10 focus:border-emerald-400 outline-none rounded-2xl pl-9 pr-3 py-2.5 text-xs text-white placeholder:text-slate-500">
+        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">🔍</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-[10px] font-semibold text-slate-400 mb-1">Unit / Sekolah</label>
+          <select id="filterUnit" class="w-full bg-[#141a26] border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white outline-none">
+            <option value="">Semua Unit</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] font-semibold text-slate-400 mb-1">Kategori Kegiatan</label>
+          <select id="filterKategori" class="w-full bg-[#141a26] border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white outline-none">
+            <option value="">Semua Kategori</option>
+          </select>
         </div>
       </div>
-      <div id="lightboxContent" class="flex-1 min-h-0 flex items-center justify-center"></div>
-      <div class="h-1 bg-white/10 rounded-full overflow-hidden my-2">
-        <div id="playProgress" class="h-full bg-emerald-400 play-progress" style="width:0%"></div>
-      </div>
-      <div id="lightboxThumbs" class="flex gap-2 overflow-x-auto no-scrollbar py-3"></div>
-      <div class="flex items-center justify-between gap-3 pb-1 text-xs text-slate-300">
-        <button type="button" data-lightbox-prev class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20">‹ Sebelumnya</button>
-        <span id="lightboxCounter" class="text-slate-400"></span>
-        <button type="button" data-lightbox-next class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20">Berikutnya ›</button>
+
+      <div class="flex items-center gap-2 pt-2">
+        <button type="button" onclick="resetAllFilters()" class="flex-1 py-2.5 rounded-xl glass-light border border-white/10 text-xs font-semibold text-slate-300">Reset Filter</button>
+        <button type="button" onclick="closeFilterDrawer()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold">Terapkan</button>
       </div>
     </div>
   </div>
 
-  <div id="shareModal" class="hidden fixed inset-0 z-[80] bg-black/70 p-4 flex items-end sm:items-center justify-center">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg shadow-xl max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-700">
-        <h3 class="font-semibold text-white">Bagikan Dokumentasi</h3>
-        <button type="button" data-close-share class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white text-lg leading-none">&times;</button>
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[80] glass border border-white/15 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-2xl max-w-[90vw] text-center"></div>
+
+  <!-- Full-Screen Lightbox -->
+  <div id="lightbox" class="fixed inset-0 z-[75] hidden bg-black/95 backdrop-blur-md p-3 md:p-6">
+    <div class="max-w-5xl mx-auto h-full flex flex-col">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5">
+        <div class="min-w-0">
+          <h3 class="font-bold text-sm text-white truncate" id="lightboxTitle"></h3>
+          <p class="text-[11px] text-slate-400 truncate" id="lightboxMeta"></p>
+          <p class="text-[10px] text-emerald-400/90 mt-0.5" id="lightboxStats"></p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-auto">
+          <button type="button" data-like-current title="Suka" class="w-9 h-9 rounded-full glass-light text-white text-sm">🤍</button>
+          <button type="button" data-comment-current title="Komentar" class="w-9 h-9 rounded-full glass-light text-white text-sm">💬</button>
+          <button type="button" data-share-current title="Bagikan" class="w-9 h-9 rounded-full glass-light text-white text-sm">↗</button>
+          <button type="button" data-download-current title="Unduh file" class="w-9 h-9 rounded-full glass-light text-white text-sm">↓</button>
+          <button type="button" data-lightbox-play title="Putar slideshow" class="hidden w-9 h-9 rounded-full glass-light text-white text-sm">❚❚</button>
+          <button type="button" data-lightbox-fullscreen title="Layar penuh" class="w-9 h-9 rounded-full glass-light text-white text-sm">⛶</button>
+          <button data-close-lightbox title="Tutup" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white text-lg leading-none">&times;</button>
+        </div>
+      </div>
+      <div id="lightboxContent" class="flex-1 min-h-0 flex items-center justify-center relative"></div>
+      <div class="h-1 bg-white/10 rounded-full overflow-hidden my-2">
+        <div id="playProgress" class="h-full bg-emerald-400" style="width:0%"></div>
+      </div>
+      <div id="lightboxThumbs" class="flex gap-2 overflow-x-auto no-scrollbar py-2"></div>
+      <div class="flex items-center justify-between gap-3 pb-1 text-xs text-slate-300">
+        <button type="button" data-lightbox-prev class="px-4 py-2 rounded-full glass-light hover:bg-white/20">‹ Sebelumnya</button>
+        <span id="lightboxCounter" class="text-slate-400 font-mono text-[11px]"></span>
+        <button type="button" data-lightbox-next class="px-4 py-2 rounded-full glass-light hover:bg-white/20">Berikutnya ›</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share Bottom Sheet -->
+  <div id="shareModal" class="hidden fixed inset-0 z-[80] bg-black/75 backdrop-blur-xs p-4 flex items-end sm:items-center justify-center">
+    <div class="bg-[#0d111a] border border-white/15 rounded-3xl w-full max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-white/10">
+        <h3 class="font-bold text-white text-sm">Bagikan Dokumentasi</h3>
+        <button type="button" data-close-share class="w-8 h-8 rounded-full glass-light text-white text-lg leading-none">&times;</button>
       </div>
       <div class="p-5 space-y-4">
         <div class="flex gap-3">
-          <div id="sharePreview" class="w-20 h-20 rounded-lg overflow-hidden bg-slate-800 shrink-0 flex items-center justify-center text-2xl">📤</div>
+          <div id="sharePreview" class="w-20 h-20 rounded-2xl overflow-hidden bg-slate-800 shrink-0 flex items-center justify-center text-2xl">📤</div>
           <div class="min-w-0 flex-1">
-            <p id="shareCaption" class="text-sm font-semibold text-white line-clamp-2"></p>
-            <p id="shareMeta" class="text-xs text-slate-400 mt-1"></p>
-            <input id="shareUrl" readonly class="mt-2 w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[11px] text-slate-300">
+            <p id="shareCaption" class="text-xs font-semibold text-white line-clamp-2"></p>
+            <p id="shareMeta" class="text-[11px] text-slate-400 mt-1"></p>
+            <input id="shareUrl" readonly class="mt-2 w-full bg-black/50 border border-white/10 rounded-xl px-2.5 py-1.5 text-[11px] text-slate-300">
           </div>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-medium">
-          <button type="button" data-share="whatsapp" class="bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg py-2.5">WhatsApp</button>
-          <button type="button" data-share="whatsapp-story" class="bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25 rounded-lg py-2.5">WA Story</button>
-          <button type="button" data-share="facebook" class="bg-blue-600 hover:bg-blue-500 text-white rounded-lg py-2.5">Facebook</button>
-          <button type="button" data-share="instagram" class="bg-pink-600 hover:bg-pink-500 text-white rounded-lg py-2.5">Instagram</button>
-          <button type="button" data-share="tiktok" class="bg-black border border-slate-600 text-white hover:bg-slate-800 rounded-lg py-2.5">TikTok</button>
-          <button type="button" data-share="x" class="bg-slate-800 border border-slate-600 text-white hover:bg-slate-700 rounded-lg py-2.5">X</button>
-          <button type="button" data-share="telegram" class="bg-sky-600 hover:bg-sky-500 text-white rounded-lg py-2.5">Telegram</button>
-          <button type="button" data-share="email" class="bg-slate-700 hover:bg-slate-600 text-white rounded-lg py-2.5">Email</button>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-semibold">
+          <button type="button" data-share="whatsapp" class="bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl py-2.5">WhatsApp</button>
+          <button type="button" data-share="whatsapp-story" class="bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25 rounded-xl py-2.5">WA Story</button>
+          <button type="button" data-share="facebook" class="bg-blue-600 hover:bg-blue-500 text-white rounded-xl py-2.5">Facebook</button>
+          <button type="button" data-share="instagram" class="bg-gradient-to-r from-pink-600 to-purple-600 text-white rounded-xl py-2.5">Instagram</button>
+          <button type="button" data-share="tiktok" class="bg-black border border-white/20 text-white hover:bg-white/10 rounded-xl py-2.5">TikTok</button>
+          <button type="button" data-share="x" class="bg-slate-800 border border-white/15 text-white hover:bg-slate-700 rounded-xl py-2.5">X</button>
+          <button type="button" data-share="telegram" class="bg-sky-600 hover:bg-sky-500 text-white rounded-xl py-2.5">Telegram</button>
+          <button type="button" data-share="email" class="bg-slate-700 hover:bg-slate-600 text-white rounded-xl py-2.5">Email</button>
         </div>
         <div class="flex gap-2">
-          <button type="button" data-share="native" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-100 rounded-lg py-2.5 text-sm font-medium">Lainnya...</button>
-          <button type="button" data-share="copy" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-100 rounded-lg py-2.5 text-sm font-medium">Salin Link</button>
+          <button type="button" data-share="native" class="flex-1 glass-light hover:bg-white/15 text-slate-100 rounded-xl py-2.5 text-xs font-semibold">Lainnya...</button>
+          <button type="button" data-share="copy" class="flex-1 bg-white text-slate-950 hover:bg-slate-200 rounded-xl py-2.5 text-xs font-bold">Salin Link</button>
         </div>
-        <p class="text-[10px] text-slate-500 leading-relaxed">Instagram/TikTok tidak menyediakan share link otomatis dari web; caption akan disalin lalu aplikasi/situs dibuka. Untuk WhatsApp Story, gunakan tombol WA Story di HP yang mendukung Web Share.</p>
+        <p class="text-[10px] text-slate-500 leading-relaxed">Instagram/TikTok tidak menyediakan share link otomatis dari web; caption akan disalin lalu aplikasi dibuka.</p>
       </div>
     </div>
   </div>
 
-  <div id="commentsModal" class="hidden fixed inset-0 z-[80] bg-black/70 p-4 flex items-end sm:items-center justify-center">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg shadow-xl max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-700">
-        <h3 class="font-semibold text-white">Komentar</h3>
-        <button type="button" data-close-comments class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white text-lg leading-none">&times;</button>
+  <!-- Comments Bottom Sheet -->
+  <div id="commentsModal" class="hidden fixed inset-0 z-[80] bg-black/75 backdrop-blur-xs p-0 sm:p-4 flex items-end sm:items-center justify-center">
+    <div class="bg-[#0d111a] border-t sm:border border-white/15 rounded-t-3xl sm:rounded-3xl w-full max-w-lg shadow-2xl max-h-[88vh] flex flex-col">
+      <div class="w-10 h-1 rounded-full bg-white/20 mx-auto mt-3 sm:hidden"></div>
+      <div class="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-white/10">
+        <h3 class="font-bold text-white text-sm">Komentar</h3>
+        <button type="button" data-close-comments class="w-8 h-8 rounded-full glass-light text-white text-lg leading-none">&times;</button>
       </div>
-      <div id="commentsList" class="max-h-72 overflow-y-auto p-4 space-y-3 text-sm">
+      <div id="commentsList" class="flex-1 overflow-y-auto p-4 space-y-2.5 text-sm">
         <p class="text-slate-500 text-center py-4">Memuat komentar...</p>
       </div>
-      <form id="commentForm" class="p-4 border-t border-slate-700 space-y-2">
-        <input type="text" id="commentName" maxlength="40" required placeholder="Nama Anda" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100">
-        <textarea id="commentText" maxlength="500" rows="2" required placeholder="Tulis komentar..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100"></textarea>
-        <div class="flex items-center justify-between gap-2">
-          <p id="commentError" class="hidden text-xs text-red-400"></p>
-          <button type="submit" id="btnSendComment" class="shrink-0 bg-emerald-600 hover:bg-emerald-500 text-slate-900 font-semibold px-4 py-2 rounded-lg text-sm">Kirim</button>
+      <form id="commentForm" class="p-4 border-t border-white/10 space-y-2 bg-[#090c12]">
+        <input type="text" id="commentName" maxlength="40" required placeholder="Nama Anda" class="w-full bg-white/[0.06] border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-emerald-400">
+        <div class="flex gap-2">
+          <input type="text" id="commentText" maxlength="500" required placeholder="Tulis komentar..." class="flex-1 bg-white/[0.06] border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-emerald-400">
+          <button type="submit" id="btnSendComment" class="shrink-0 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs">Kirim</button>
         </div>
+        <p id="commentError" class="hidden text-xs text-red-400"></p>
       </form>
     </div>
   </div>
@@ -197,10 +277,23 @@
       Candid_Lainnya: 'Candid / Lainnya'
     };
 
-    const PAGE_SIZE = 24;
+    const PAGE_SIZE = 16;
     const SLIDESHOW_MS = 4000;
+    const FEED_AUTOSLIDE_MS = 3800;
+    const CACHE_MEDIA_KEY = 'persawi_public_media_v2';
+    const CACHE_STATS_KEY = 'persawi_public_stats_v2';
+
     let albumStats = {};
     let commentsAlbumId = '';
+    let feedVideoObserver = null;
+    let feedSlideObserver = null;
+    let reelObserver = null;
+    let activeFeedSlideAlbumId = '';
+    let feedSlideTimer = null;
+    let feedSlideStartedAt = 0;
+    let globalMuted = true;
+    let lastTapTime = 0;
+    let singleTapTimer = null;
 
     function getVisitorId() {
       let id = '';
@@ -224,7 +317,22 @@
       playStartedAt: 0
     };
 
-    let reelObserver = null;
+    function readCache(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return parsed && parsed.data !== undefined ? parsed.data : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function writeCache(key, data) {
+      try {
+        localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), data: data }));
+      } catch (e) {}
+    }
 
     function kategoriLabel(kategori) {
       return KATEGORI_LABEL[kategori] || kategori || 'Lainnya';
@@ -258,7 +366,16 @@
       }
     }
 
-    function previewHtml(item, size, extraClass) {
+    function formatTimeShort(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return '0:00';
+      const total = Math.floor(sec);
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return m + ':' + String(s).padStart(2, '0');
+    }
+
+    function previewHtml(item, size, extraClass, opts) {
+      const options = opts || {};
       const isVideo = item.filetype === 'video';
       const isR2 = item.storage_type === 'r2';
       const mediaUrl = safeUrl(item.drive_url);
@@ -267,13 +384,12 @@
 
       if (isR2) {
         if (isVideo) {
-          return '<video src="' + escapeHtml(mediaUrl) + '"' + poster + ' preload="metadata" muted playsinline class="' + extraClass + '"></video>';
+          const preload = options.preload || (options.interactiveVideo ? 'metadata' : 'none');
+          const muteAttr = options.muted !== false ? ' muted' : '';
+          const loopAttr = options.loop !== false ? ' loop' : '';
+          return '<video src="' + escapeHtml(mediaUrl) + '"' + poster + ' preload="' + preload + '"' + muteAttr + loopAttr + ' playsinline class="' + extraClass + '"></video>';
         }
         return '<img src="' + escapeHtml(mediaUrl) + '" alt="' + escapeHtml(caption) + '" loading="lazy" decoding="async" class="' + extraClass + '">';
-      }
-
-      if (isVideo) {
-        return '<img src="' + escapeHtml(driveThumbUrl(item.file_id, size)) + '" onerror="imgFallback(this, \'' + escapeHtml(item.file_id) + '\', ' + (Number(size) || 400) + ')" alt="' + escapeHtml(caption) + '" loading="lazy" decoding="async" class="' + extraClass + '">';
       }
 
       return '<img src="' + escapeHtml(driveThumbUrl(item.file_id, size)) + '" onerror="imgFallback(this, \'' + escapeHtml(item.file_id) + '\', ' + (Number(size) || 400) + ')" alt="' + escapeHtml(caption) + '" loading="lazy" decoding="async" class="' + extraClass + '">';
@@ -283,18 +399,18 @@
       if (items.length <= 1) {
         const item = items[0];
         const overlay = item.filetype === 'video'
-          ? '<span class="absolute inset-0 flex items-center justify-center bg-black/25"><span class="w-10 h-10 rounded-full bg-white/90 text-slate-900 flex items-center justify-center text-sm">▶</span></span>'
+          ? '<span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full glass text-[10px] font-bold text-white flex items-center gap-1">▶ Video</span>'
           : '';
-        return '<div class="relative w-full h-full">' + previewHtml(item, 600, 'w-full h-full object-cover') + overlay + '</div>';
+        return '<div class="relative w-full h-full">' + previewHtml(item, 400, 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-300', { preload: 'none' }) + overlay + '</div>';
       }
       const covers = items.slice(0, 4);
       let cells = covers.map(function (item) {
         const overlay = item.filetype === 'video'
-          ? '<span class="absolute inset-0 flex items-center justify-center bg-black/25"><span class="w-8 h-8 rounded-full bg-white/90 text-slate-900 flex items-center justify-center text-xs">▶</span></span>'
+          ? '<span class="absolute inset-0 flex items-center justify-center bg-black/25"><span class="w-7 h-7 rounded-full glass text-white flex items-center justify-center text-[10px]">▶</span></span>'
           : '';
-        return '<div class="relative overflow-hidden bg-slate-800">' + previewHtml(item, 300, 'w-full h-full object-cover') + overlay + '</div>';
+        return '<div class="relative overflow-hidden bg-slate-900">' + previewHtml(item, 240, 'w-full h-full object-cover', { preload: 'none' }) + overlay + '</div>';
       }).join('');
-      if (covers.length === 3) cells += '<div class="bg-slate-800"></div>';
+      if (covers.length === 3) cells += '<div class="bg-slate-900"></div>';
       const rows = covers.length === 2 ? '' : ' grid-rows-2';
       return '<div class="grid grid-cols-2' + rows + ' gap-0.5 w-full h-full">' + cells + '</div>';
     }
@@ -308,70 +424,138 @@
       const stats = statsFor(album.id);
       const count = album.items.length;
       return `
-        <article class="album-card group bg-slate-900 border border-slate-800 rounded-xl overflow-hidden flex flex-col">
-          <button type="button" data-album="${escapeHtml(album.id)}" class="relative block w-full aspect-square bg-slate-800 overflow-hidden text-left">
+        <article class="album-card group relative bg-[#0c1018] border border-white/[0.08] rounded-2xl overflow-hidden flex flex-col shadow-lg">
+          <button type="button" data-album="${escapeHtml(album.id)}" class="relative block w-full aspect-[4/5] bg-slate-900 overflow-hidden text-left">
             ${albumCover(album.items)}
-            <span class="absolute top-1.5 right-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-black/70 text-white">${count} file</span>
-          </button>
-          <div class="p-2 space-y-1">
-            <p class="text-[10px] font-semibold text-slate-200 truncate">${escapeHtml(first.unit)}</p>
-            <p class="text-[9px] text-slate-500 truncate">${escapeHtml(first.keterangan || first.filename || '')}</p>
-            <div class="flex items-center justify-between text-[10px] text-slate-400 pt-1 border-t border-slate-800">
-              <span class="flex items-center gap-1"><span>${stats.liked ? '❤️' : '🤍'}</span>${stats.likes}</span>
-              <span class="flex items-center gap-1"><span>💬</span>${stats.comments}</span>
-              <span class="flex items-center gap-1"><span>👁</span>${stats.views}</span>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent"></div>
+            <span class="absolute top-2.5 right-2.5 text-[10px] font-bold px-2 py-0.5 rounded-full glass border border-white/15 text-white">${count > 1 ? '📑 ' + count : '📷 1'}</span>
+            <div class="absolute bottom-2.5 left-2.5 right-2.5">
+              <p class="text-[11px] font-bold text-white truncate">${escapeHtml(first.unit)}</p>
+              <p class="text-[10px] text-slate-300 line-clamp-1 mt-0.5">${escapeHtml(first.keterangan || first.filename || '')}</p>
+              <div class="flex items-center gap-2.5 text-[10px] text-slate-300 mt-1.5">
+                <span>${stats.liked ? '❤️' : '🤍'} ${stats.likes}</span>
+                <span>💬 ${stats.comments}</span>
+                <span class="ml-auto">👁 ${stats.views}</span>
+              </div>
             </div>
-          </div>
+          </button>
         </article>
       `;
+    }
+
+    function videoControlsOverlay(item) {
+      const isVideo = item.filetype === 'video';
+      const isR2 = item.storage_type === 'r2';
+      if (!isVideo) return '';
+      if (!isR2) {
+        return `
+          <button type="button" data-feed-open-video class="absolute inset-0 z-10 flex items-center justify-center bg-black/30 hover:bg-black/40 transition">
+            <span class="px-4 py-2 rounded-full glass border border-white/25 text-white text-xs font-bold flex items-center gap-1.5 shadow-xl">▶ Putar Video Drive</span>
+          </button>
+        `;
+      }
+      return `
+        <button type="button" data-feed-video-toggle class="absolute inset-0 z-10 flex items-center justify-center bg-transparent">
+          <span data-feed-play-badge class="opacity-0 scale-90 transition-all duration-150 w-14 h-14 rounded-full glass border border-white/25 text-white flex items-center justify-center text-lg shadow-2xl">▶</span>
+        </button>
+        <div class="absolute bottom-3 left-3 right-3 z-20 flex flex-col gap-1.5 pointer-events-none">
+          <div class="flex items-center justify-between gap-2 text-[10px] text-white">
+            <span data-feed-time class="px-2 py-0.5 rounded-full glass font-mono">0:00 / 0:00</span>
+            <div class="flex items-center gap-1.5 pointer-events-auto">
+              <button type="button" data-feed-mute class="w-8 h-8 rounded-full glass border border-white/15 text-white flex items-center justify-center text-xs shadow-lg" title="Suara">${globalMuted ? '🔇' : '🔊'}</button>
+              <button type="button" data-feed-expand class="w-8 h-8 rounded-full glass border border-white/15 text-white flex items-center justify-center text-xs shadow-lg" title="Layar penuh">⛶</button>
+            </div>
+          </div>
+          <input type="range" min="0" max="1000" value="0" data-feed-seek class="sosmed-seek pointer-events-auto w-full">
+        </div>
+      `;
+    }
+
+    function segmentedStoryBars(album, activeIndex) {
+      const total = album.items.length;
+      if (total <= 1) return '';
+      const bars = album.items.map(function (_, i) {
+        const fill = i < activeIndex ? '100%' : '0%';
+        const activeAttr = i === activeIndex ? ' data-feed-slide-progress="' + escapeHtml(album.id) + '"' : '';
+        return '<div class="flex-1 h-0.5 bg-white/25 rounded-full overflow-hidden"><div' + activeAttr + ' class="h-full bg-white rounded-full" style="width:' + fill + '"></div></div>';
+      }).join('');
+      return '<div class="absolute top-2.5 left-3 right-3 z-20 flex gap-1 pointer-events-none">' + bars + '</div>';
     }
 
     function carouselMedia(album, index) {
       const total = album.items.length;
       const item = album.items[index];
-      const media = previewHtml(item, 1200, 'w-full aspect-[4/5] object-cover bg-black');
+      const media = previewHtml(item, 800, 'w-full aspect-[4/5] object-cover bg-black', {
+        interactiveVideo: true,
+        preload: item.filetype === 'video' ? 'metadata' : 'auto',
+        muted: globalMuted,
+        loop: true
+      });
       const arrows = total > 1
-        ? '<button type="button" data-feed-prev="' + escapeHtml(album.id) + '" class="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-black/60 text-white text-sm">&lsquo;</button>' +
-          '<button type="button" data-feed-next="' + escapeHtml(album.id) + '" class="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-black/60 text-white text-sm">&rsquo;</button>'
+        ? '<button type="button" data-feed-prev="' + escapeHtml(album.id) + '" class="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full glass border border-white/15 text-white text-sm flex items-center justify-center">&lsaquo;</button>' +
+          '<button type="button" data-feed-next="' + escapeHtml(album.id) + '" class="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full glass border border-white/15 text-white text-sm flex items-center justify-center">&rsaquo;</button>'
         : '';
-      const dots = total > 1
-        ? '<div class="absolute bottom-2 left-1/2 -translate-x-1/2 z-10 flex gap-1">' +
-          album.items.map(function (_, dotIndex) {
-            return '<button type="button" data-feed-dot="' + escapeHtml(album.id) + '" data-index="' + dotIndex + '" class="w-1.5 h-1.5 rounded-full ' + (dotIndex === index ? 'bg-white' : 'bg-white/40') + '"></button>';
-          }).join('') + '</div>'
+      const counterPill = total > 1
+        ? '<span class="absolute top-5 right-3 z-20 px-2 py-0.5 rounded-full glass border border-white/15 text-[10px] font-bold text-white pointer-events-none">' + (index + 1) + '/' + total + '</span>'
         : '';
-      return '<div class="relative bg-black cursor-pointer" data-feed-open="' + escapeHtml(album.id) + '" data-index="' + index + '">' + media + arrows + dots + '</div>';
+      const openHitbox = item.filetype !== 'video'
+        ? '<div class="absolute inset-0 z-10 cursor-pointer" data-feed-stage="' + escapeHtml(album.id) + '" data-index="' + index + '"></div>'
+        : '';
+      return '<div class="relative bg-black select-none overflow-hidden">' +
+        segmentedStoryBars(album, index) +
+        counterPill +
+        media +
+        openHitbox +
+        videoControlsOverlay(item) +
+        arrows +
+      '</div>';
     }
 
     function postTemplate(album) {
       const first = album.items[0];
       const stats = statsFor(album.id);
       const initial = escapeHtml((first.unit || '?').slice(0, 1).toUpperCase());
+      const katBadge = first.kategori ? '<span class="px-2 py-0.5 rounded-full bg-white/[0.06] text-[10px] text-slate-300">' + escapeHtml(kategoriLabel(first.kategori)) + '</span>' : '';
       return `
-        <article class="bg-slate-900 sm:border sm:border-slate-800 sm:rounded-xl overflow-hidden">
-          <div class="flex items-center gap-2.5 px-3 py-2.5">
-            <div class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-xs font-bold shrink-0">${initial}</div>
+        <article class="feed-post bg-[#090c12] sm:border sm:border-white/[0.08] sm:rounded-3xl overflow-hidden" data-feed-post-album="${escapeHtml(album.id)}">
+          <div class="flex items-center gap-2.5 px-3.5 py-3">
+            <div class="w-9 h-9 rounded-full p-[1.5px] bg-gradient-to-tr from-emerald-400 to-amber-400 shrink-0">
+              <div class="w-full h-full rounded-full bg-[#090c12] flex items-center justify-center text-xs font-black text-emerald-300">${initial}</div>
+            </div>
             <div class="min-w-0 flex-1">
-              <p class="text-xs font-semibold text-slate-200 truncate">${escapeHtml(first.unit)}</p>
-              <p class="text-[10px] text-slate-500">${escapeHtml(first.timestamp)}</p>
+              <p class="text-xs font-bold text-white truncate">${escapeHtml(first.unit)}</p>
+              <p class="text-[10px] text-slate-400 truncate">${escapeHtml(first.timestamp)} • ${escapeHtml(first.uploader)}</p>
             </div>
-            <button type="button" data-share-album="${escapeHtml(album.id)}" class="w-7 h-7 rounded-lg text-slate-400 hover:bg-slate-800">↗</button>
+            ${katBadge}
           </div>
+
           <div data-carousel-album="${escapeHtml(album.id)}" data-carousel-index="0">${carouselMedia(album, 0)}</div>
-          <div class="px-3 py-2.5 space-y-1.5">
-            <div class="flex items-center gap-3 text-slate-300">
-              <button type="button" data-like-album="${escapeHtml(album.id)}" class="flex items-center gap-1 text-sm ${stats.liked ? 'text-pink-400' : ''}">
-                <span data-like-icon>${stats.liked ? '❤️' : '🤍'}</span><span data-like-count-for="${escapeHtml(album.id)}">${stats.likes}</span>
+
+          <div class="px-3.5 py-3 space-y-2">
+            <div class="flex items-center gap-2">
+              <button type="button" data-like-album="${escapeHtml(album.id)}" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full glass-light text-xs font-semibold ${stats.liked ? 'text-pink-400 bg-pink-500/15' : 'text-slate-200'}">
+                <span data-like-icon>${stats.liked ? '❤️' : '🤍'}</span>
+                <span data-like-count-for="${escapeHtml(album.id)}">${stats.likes}</span>
               </button>
-              <button type="button" data-comment-album="${escapeHtml(album.id)}" class="flex items-center gap-1 text-sm">
-                <span>💬</span><span data-comment-count-for="${escapeHtml(album.id)}">${stats.comments}</span>
+              <button type="button" data-comment-album="${escapeHtml(album.id)}" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full glass-light text-xs font-semibold text-slate-200">
+                <span>💬</span>
+                <span data-comment-count-for="${escapeHtml(album.id)}">${stats.comments}</span>
               </button>
-              <button type="button" data-share-album="${escapeHtml(album.id)}" class="text-sm">↗</button>
-              <span class="ml-auto flex items-center gap-1 text-[10px] text-slate-500"><span>👁</span><span data-view-count-for="${escapeHtml(album.id)}">${stats.views}</span></span>
+              <button type="button" data-share-album="${escapeHtml(album.id)}" class="w-8 h-8 rounded-full glass-light text-xs text-slate-200 flex items-center justify-center">↗</button>
+              <span class="ml-auto text-[11px] text-slate-400 flex items-center gap-1">👁 <span data-view-count-for="${escapeHtml(album.id)}">${stats.views}</span></span>
             </div>
-            <p class="text-xs text-slate-300"><span class="font-semibold">${escapeHtml(first.uploader)}</span> ${escapeHtml(first.keterangan || first.filename || '')}</p>
-            <button type="button" data-comment-album="${escapeHtml(album.id)}" class="text-[11px] text-slate-500">${stats.comments ? 'Lihat ' + stats.comments + ' komentar' : 'Tambah komentar'}</button>
-            ${album.items.length > 1 ? '<p class="text-[10px] text-slate-600">Geser untuk lihat ' + album.items.length + ' file</p>' : ''}
+
+            <p class="text-xs text-slate-200 leading-relaxed">
+              <span class="font-bold text-white">${escapeHtml(first.unit)}</span>
+              ${escapeHtml(first.keterangan || first.filename || '')}
+            </p>
+
+            <div class="flex items-center justify-between pt-0.5">
+              <button type="button" data-comment-album="${escapeHtml(album.id)}" class="text-[11px] text-slate-400 hover:text-slate-200">
+                ${stats.comments ? 'Lihat semua ' + stats.comments + ' komentar...' : 'Tambahkan komentar...'}
+              </button>
+              ${album.items.length > 1 ? '<span class="text-[10px] font-medium text-emerald-400">Auto-slide • ' + album.items.length + ' slide</span>' : ''}
+            </div>
           </div>
         </article>
       `;
@@ -387,37 +571,215 @@
         ? '<video src="' + escapeHtml(src) + '"' + poster + ' playsinline muted loop preload="metadata"></video>'
         : '<iframe src="' + escapeHtml(previewUrl(item.file_id)) + '" class="absolute inset-0 w-full h-full" allow="autoplay; fullscreen" allowfullscreen></iframe>';
       const toggle = isR2
-        ? '<button type="button" class="absolute inset-0 z-0" data-reel-toggle aria-label="Putar atau jeda video"></button>'
+        ? `
+          <button type="button" class="absolute inset-0 z-0 flex items-center justify-center" data-reel-toggle aria-label="Putar atau jeda video">
+            <span data-reel-play-badge class="opacity-0 scale-90 transition-all duration-150 w-16 h-16 rounded-full glass border border-white/25 text-white flex items-center justify-center text-xl shadow-2xl">▶</span>
+          </button>
+          <div class="absolute left-4 right-4 bottom-20 z-20 flex flex-col gap-1">
+            <div class="flex items-center justify-between text-[10px] text-white/85 font-mono">
+              <span data-reel-time class="px-2 py-0.5 rounded-full glass">0:00 / 0:00</span>
+            </div>
+            <input type="range" min="0" max="1000" value="0" data-reel-seek class="sosmed-seek w-full">
+          </div>
+        `
         : '';
       const mute = isR2
-        ? '<button type="button" data-reel-mute class="flex flex-col items-center gap-0.5"><span class="text-xl" data-mute-icon>🔇</span><span class="text-[9px]">Suara</span></button>'
-        : '<a href="' + escapeHtml(previewUrl(item.file_id)) + '" target="_blank" rel="noopener" class="flex flex-col items-center gap-0.5"><span class="text-2xl">▶</span><span class="text-[9px]">Buka</span></a>';
+        ? '<button type="button" data-reel-mute class="w-11 h-11 rounded-full glass border border-white/15 flex flex-col items-center justify-center"><span class="text-base" data-mute-icon>' + (globalMuted ? '🔇' : '🔊') + '</span></button>'
+        : '<a href="' + escapeHtml(previewUrl(item.file_id)) + '" target="_blank" rel="noopener" class="w-11 h-11 rounded-full glass border border-white/15 flex items-center justify-center text-base">▶</a>';
       return `
         <div class="reel" data-reel-album="${escapeHtml(item.batch_id)}" data-reel-index="${index}" data-reel-item="${escapeHtml(item.id)}" data-reel-storage="${isR2 ? 'r2' : 'drive'}">
           ${media}
-          <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/35 pointer-events-none"></div>
-          <div class="absolute right-3 bottom-24 z-10 flex flex-col items-center gap-4 text-white">
-            <button type="button" data-reel-like="${escapeHtml(item.batch_id)}" class="flex flex-col items-center gap-0.5">
-              <span class="text-2xl" data-like-icon>${stats.liked ? '❤️' : '🤍'}</span>
-              <span class="text-[10px]" data-like-count-for="${escapeHtml(item.batch_id)}">${stats.likes}</span>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/40 pointer-events-none"></div>
+          <div class="absolute right-3 bottom-28 z-10 flex flex-col items-center gap-3.5 text-white">
+            <button type="button" data-reel-like="${escapeHtml(item.batch_id)}" class="flex flex-col items-center gap-1">
+              <span class="w-11 h-11 rounded-full glass border border-white/15 flex items-center justify-center text-xl" data-like-icon>${stats.liked ? '❤️' : '🤍'}</span>
+              <span class="text-[10px] font-bold drop-shadow" data-like-count-for="${escapeHtml(item.batch_id)}">${stats.likes}</span>
             </button>
-            <button type="button" data-reel-comment="${escapeHtml(item.batch_id)}" class="flex flex-col items-center gap-0.5">
-              <span class="text-2xl">💬</span>
-              <span class="text-[10px]" data-comment-count-for="${escapeHtml(item.batch_id)}">${stats.comments}</span>
+            <button type="button" data-reel-comment="${escapeHtml(item.batch_id)}" class="flex flex-col items-center gap-1">
+              <span class="w-11 h-11 rounded-full glass border border-white/15 flex items-center justify-center text-xl">💬</span>
+              <span class="text-[10px] font-bold drop-shadow" data-comment-count-for="${escapeHtml(item.batch_id)}">${stats.comments}</span>
             </button>
-            <button type="button" data-reel-share="${escapeHtml(item.batch_id)}" class="flex flex-col items-center gap-0.5">
-              <span class="text-2xl">↗</span><span class="text-[10px]">Bagikan</span>
+            <button type="button" data-reel-share="${escapeHtml(item.batch_id)}" class="flex flex-col items-center gap-1">
+              <span class="w-11 h-11 rounded-full glass border border-white/15 flex items-center justify-center text-lg">↗</span>
+              <span class="text-[10px] font-bold drop-shadow">Share</span>
             </button>
             ${mute}
           </div>
-          <div class="absolute left-3 right-20 bottom-5 z-10 text-white pointer-events-none">
-            <p class="text-xs font-semibold">${escapeHtml(item.unit)}</p>
-            <p class="text-[11px] text-slate-200 line-clamp-2">${escapeHtml(caption)}</p>
-            <p class="text-[10px] text-slate-400 mt-1">👁 <span data-view-count-for="${escapeHtml(item.batch_id)}">${stats.views}</span> views</p>
+          <div class="absolute left-4 right-20 bottom-28 z-10 text-white pointer-events-none">
+            <span class="inline-block px-2.5 py-0.5 rounded-full glass border border-white/15 text-[10px] font-bold text-emerald-300 mb-1.5">${escapeHtml(item.unit)}</span>
+            <p class="text-xs text-slate-100 line-clamp-2 leading-relaxed drop-shadow">${escapeHtml(caption)}</p>
+            <p class="text-[10px] text-slate-400 mt-1">👁 <span data-view-count-for="${escapeHtml(item.batch_id)}">${stats.views}</span> tayangan • ${escapeHtml(item.uploader || '')}</p>
           </div>
           ${toggle}
         </div>
       `;
+    }
+
+    function triggerHeartBurst(container) {
+      if (!container) return;
+      const heart = document.createElement('div');
+      heart.className = 'heart-burst';
+      heart.textContent = '❤️';
+      container.appendChild(heart);
+      setTimeout(function () { heart.remove(); }, 800);
+    }
+
+    function syncFeedVideoBadge(wrapper, paused) {
+      const badge = wrapper && wrapper.querySelector('[data-feed-play-badge]');
+      if (!badge) return;
+      badge.textContent = paused ? '▶' : '❚❚';
+      badge.classList.toggle('opacity-100', paused);
+      badge.classList.toggle('scale-100', paused);
+      badge.classList.toggle('opacity-0', !paused);
+      badge.classList.toggle('scale-90', !paused);
+    }
+
+    function bindFeedVideoEvents(wrapper) {
+      const video = wrapper && wrapper.querySelector('video');
+      if (!video) return;
+      const timeEl = wrapper.querySelector('[data-feed-time]');
+      const seekEl = wrapper.querySelector('[data-feed-seek]');
+      const muteBtn = wrapper.querySelector('[data-feed-mute]');
+
+      video.muted = globalMuted;
+      if (muteBtn) muteBtn.textContent = globalMuted ? '🔇' : '🔊';
+
+      function refreshTime() {
+        const cur = video.currentTime || 0;
+        const dur = video.duration || 0;
+        if (timeEl) timeEl.textContent = formatTimeShort(cur) + ' / ' + formatTimeShort(dur);
+        if (seekEl && dur > 0 && document.activeElement !== seekEl) {
+          seekEl.value = String(Math.round((cur / dur) * 1000));
+        }
+      }
+
+      video.addEventListener('loadedmetadata', refreshTime);
+      video.addEventListener('timeupdate', refreshTime);
+      video.addEventListener('play', function () {
+        syncFeedVideoBadge(wrapper, false);
+        stopFeedSlideTimer();
+      });
+      video.addEventListener('pause', function () {
+        syncFeedVideoBadge(wrapper, true);
+        const albumId = wrapper.getAttribute('data-carousel-album');
+        if (albumId && albumId === activeFeedSlideAlbumId) startFeedSlideTimer(albumId);
+      });
+
+      if (seekEl) {
+        seekEl.addEventListener('input', function () {
+          if (!video.duration) return;
+          video.currentTime = (Number(seekEl.value) / 1000) * video.duration;
+          refreshTime();
+        });
+      }
+    }
+
+    function setupFeedObservers() {
+      if (feedVideoObserver) feedVideoObserver.disconnect();
+      if (feedSlideObserver) feedSlideObserver.disconnect();
+
+      const feedEl = document.getElementById('feed');
+      if (!feedEl) return;
+
+      feedEl.querySelectorAll('[data-carousel-album]').forEach(function (wrapper) {
+        bindFeedVideoEvents(wrapper);
+      });
+
+      feedVideoObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          const video = entry.target.querySelector('video');
+          if (!video) return;
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
+            feedEl.querySelectorAll('video').forEach(function (other) {
+              if (other !== video) other.pause();
+            });
+            video.muted = globalMuted;
+            video.play().catch(function () {
+              syncFeedVideoBadge(entry.target, true);
+            });
+          } else {
+            video.pause();
+          }
+        });
+      }, { threshold: [0.65] });
+
+      feedEl.querySelectorAll('[data-carousel-album]').forEach(function (wrapper) {
+        if (wrapper.querySelector('video')) feedVideoObserver.observe(wrapper);
+      });
+
+      feedSlideObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          const albumId = entry.target.getAttribute('data-feed-post-album');
+          if (!albumId) return;
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
+            setActiveFeedSlideAlbum(albumId);
+          } else if (activeFeedSlideAlbumId === albumId) {
+            setActiveFeedSlideAlbum('');
+          }
+        });
+      }, { threshold: [0.6] });
+
+      feedEl.querySelectorAll('[data-feed-post-album]').forEach(function (post) {
+        feedSlideObserver.observe(post);
+      });
+    }
+
+    function stopFeedSlideTimer() {
+      if (feedSlideTimer) clearInterval(feedSlideTimer);
+      feedSlideTimer = null;
+      const bar = activeFeedSlideAlbumId
+        ? document.querySelector('[data-feed-slide-progress="' + activeFeedSlideAlbumId + '"]')
+        : null;
+      if (bar) bar.style.width = '0%';
+    }
+
+    function startFeedSlideTimer(albumId) {
+      stopFeedSlideTimer();
+      if (!albumId || state.tab !== 'feed') return;
+      const album = getAlbums(true).find(function (entry) { return entry.id === albumId; });
+      if (!album || album.items.length < 2) return;
+      const wrapper = document.querySelector('[data-carousel-album="' + albumId + '"]');
+      if (!wrapper) return;
+      const activeVideo = wrapper.querySelector('video');
+      if (activeVideo && !activeVideo.paused) return;
+
+      feedSlideStartedAt = Date.now();
+      feedSlideTimer = setInterval(function () {
+        const elapsed = Date.now() - feedSlideStartedAt;
+        const pct = Math.min(100, Math.round((elapsed / FEED_AUTOSLIDE_MS) * 100));
+        const bar = document.querySelector('[data-feed-slide-progress="' + albumId + '"]');
+        if (bar) bar.style.width = pct + '%';
+        if (elapsed >= FEED_AUTOSLIDE_MS) {
+          const curIdx = parseInt(wrapper.getAttribute('data-carousel-index'), 10) || 0;
+          const nextIdx = (curIdx + 1) % album.items.length;
+          setCarouselSlide(albumId, nextIdx, true);
+        }
+      }, 80);
+    }
+
+    function setActiveFeedSlideAlbum(albumId) {
+      if (activeFeedSlideAlbumId === albumId) return;
+      stopFeedSlideTimer();
+      activeFeedSlideAlbumId = albumId;
+      if (albumId) startFeedSlideTimer(albumId);
+    }
+
+    function setCarouselSlide(albumId, index, restartTimer) {
+      const wrapper = document.querySelector('[data-carousel-album="' + albumId + '"]');
+      const album = getAlbums(true).find(function (entry) { return entry.id === albumId; });
+      if (!wrapper || !album) return;
+      const safeIndex = ((index % album.items.length) + album.items.length) % album.items.length;
+      wrapper.setAttribute('data-carousel-index', safeIndex);
+      wrapper.innerHTML = carouselMedia(album, safeIndex);
+      bindFeedVideoEvents(wrapper);
+      const vid = wrapper.querySelector('video');
+      if (vid) {
+        vid.muted = globalMuted;
+        vid.play().catch(function () {});
+      }
+      if (restartTimer && albumId === activeFeedSlideAlbumId) {
+        startFeedSlideTimer(albumId);
+      }
     }
 
     function getFilteredMedia(ignoreDay) {
@@ -470,7 +832,7 @@
       const container = document.getElementById('stories');
       const albums = getAlbums(true).sort(function (a, b) {
         return String(b.items[0].timestamp || '').localeCompare(String(a.items[0].timestamp || ''));
-      }).slice(0, 12);
+      }).slice(0, 14);
 
       if (!albums.length) {
         container.innerHTML = '';
@@ -479,12 +841,19 @@
 
       container.innerHTML = albums.map(function (album) {
         const first = album.items[0];
+        const isVid = first.filetype === 'video';
         return `
-          <button type="button" data-story-album="${escapeHtml(album.id)}" class="shrink-0 flex flex-col items-center gap-1 w-16">
-            <span class="w-14 h-14 rounded-full p-0.5 bg-gradient-to-tr from-amber-400 to-pink-500 block">
-              <span class="block w-full h-full rounded-full border-2 border-slate-950 overflow-hidden bg-slate-800">${previewHtml(first, 160, 'w-full h-full object-cover')}</span>
-            </span>
-            <span class="text-[9px] text-slate-400 truncate w-16 text-center">${escapeHtml(first.unit)}</span>
+          <button type="button" data-story-album="${escapeHtml(album.id)}" class="group relative shrink-0 w-24 h-36 rounded-2xl p-[1.5px] bg-gradient-to-b from-emerald-400 via-teal-500 to-amber-400 overflow-hidden text-left shadow-md">
+            <div class="relative w-full h-full rounded-[14px] overflow-hidden bg-slate-900">
+              ${previewHtml(first, 240, 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-300', { preload: 'none' })}
+              <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/20"></div>
+              <span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full glass text-[9px] font-bold text-white">
+                ${isVid ? '▶' : album.items.length + 'f'}
+              </span>
+              <span class="absolute bottom-2 left-2 right-2 text-[10px] font-bold text-white leading-tight line-clamp-2 drop-shadow">
+                ${escapeHtml(first.unit)}
+              </span>
+            </div>
           </button>
         `;
       }).join('');
@@ -500,11 +869,11 @@
       });
       const days = Object.keys(counts).sort();
       if (state.selectedDay && days.indexOf(state.selectedDay) === -1) state.selectedDay = '';
-      const buttons = ['<button type="button" data-day="" class="shrink-0 px-2 py-1 rounded text-[10px] font-semibold ' + (!state.selectedDay ? 'bg-emerald-500 text-slate-950' : 'bg-slate-900 border border-slate-700 text-slate-300') + '">Semua (' + albums.length + ')</button>'];
+      const buttons = ['<button type="button" data-day="" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition ' + (!state.selectedDay ? 'bg-emerald-500 text-slate-950' : 'glass-light text-slate-300 hover:bg-white/15') + '">Semua (' + albums.length + ')</button>'];
       days.forEach(function (day, index) {
         const active = state.selectedDay === day;
         const label = formatTanggalID(day) + (day === todayKey() ? ' • Hari ini' : '');
-        buttons.push('<button type="button" data-day="' + escapeHtml(day) + '" class="shrink-0 px-2 py-1 rounded text-[10px] font-semibold ' + (active ? 'bg-emerald-500 text-slate-950' : 'bg-slate-900 border border-slate-700 text-slate-300') + '">Hari ' + (index + 1) + ' • ' + escapeHtml(label) + ' (' + counts[day] + ')</button>');
+        buttons.push('<button type="button" data-day="' + escapeHtml(day) + '" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition ' + (active ? 'bg-emerald-500 text-slate-950' : 'glass-light text-slate-300 hover:bg-white/15') + '">Hari ' + (index + 1) + ' • ' + escapeHtml(label) + ' (' + counts[day] + ')</button>');
       });
       container.innerHTML = buttons.join('');
     }
@@ -526,13 +895,31 @@
       kategoriSelect.value = currentKategori;
     }
 
+    function updateFilterIndicators() {
+      const hasFilter = Boolean(
+        document.getElementById('filterUnit').value ||
+        document.getElementById('filterKategori').value ||
+        document.getElementById('searchInput').value.trim()
+      );
+      const badge = document.getElementById('activeFilterBadge');
+      const dot = document.getElementById('filterDot');
+      if (badge) {
+        badge.classList.toggle('hidden', !hasFilter);
+        badge.classList.toggle('inline-flex', hasFilter);
+      }
+      if (dot) dot.classList.toggle('hidden', !hasFilter);
+    }
+
     function updateStats() {
       const total = state.allMedia.length;
       const foto = state.allMedia.filter(function (item) { return item.filetype !== 'video'; }).length;
       const video = total - foto;
       const units = new Set(state.allMedia.map(function (item) { return item.unit; }).filter(Boolean)).size;
+      const text = total + ' media • ' + foto + ' foto • ' + video + ' video • ' + units + ' unit';
       const el = document.getElementById('statsLine');
-      if (el) el.textContent = total + ' file • ' + foto + ' foto • ' + video + ' video • ' + units + ' unit';
+      const top = document.getElementById('quickStatsTop');
+      if (el) el.textContent = text;
+      if (top) top.textContent = total + ' media • ' + units + ' unit';
     }
 
     function renderFeed() {
@@ -541,14 +928,16 @@
       const albums = allAlbums.slice(0, state.visibleCount);
       const more = document.getElementById('feedMore');
       const loadMoreFeed = document.getElementById('loadMoreFeed');
+      stopFeedSlideTimer();
       if (!albums.length) {
-        feed.innerHTML = '<p class="text-center text-slate-500 text-sm py-12">Belum ada dokumentasi yang ditampilkan.</p>';
+        feed.innerHTML = '<div class="text-center py-20 px-4"><p class="text-4xl mb-2">📭</p><p class="text-slate-300 font-semibold text-sm">Belum ada dokumentasi yang cocok</p><p class="text-xs text-slate-500 mt-1">Coba pilih hari lain atau reset filter.</p></div>';
         if (more) more.classList.add('hidden');
         return;
       }
       feed.innerHTML = albums.map(postTemplate).join('');
       if (more) more.classList.toggle('hidden', allAlbums.length <= state.visibleCount);
       if (loadMoreFeed) loadMoreFeed.textContent = 'Muat lebih banyak (' + Math.min(state.visibleCount, allAlbums.length) + '/' + allAlbums.length + ')';
+      setupFeedObservers();
     }
 
     function renderAlbumGrid() {
@@ -573,11 +962,21 @@
       const container = document.getElementById('reelsContainer');
       const videos = getFilteredMedia().filter(function (item) { return item.filetype === 'video'; });
       if (!videos.length) {
-        container.innerHTML = '<div class="h-full flex flex-col items-center justify-center text-center px-6"><p class="text-4xl mb-3">🎬</p><p class="text-slate-300 font-medium">Belum ada video untuk Reels.</p><p class="text-xs text-slate-500 mt-2">Video R2 diputar native; video Drive ditampilkan via preview.</p></div>';
+        container.innerHTML = '<div class="h-full flex flex-col items-center justify-center text-center px-6"><p class="text-4xl mb-3">🎬</p><p class="text-slate-200 font-bold">Belum ada video untuk Shorts</p><p class="text-xs text-slate-400 mt-1.5">Unggah video dokumentasi agar muncul di layar penuh ini.</p></div>';
         return;
       }
       container.innerHTML = videos.map(reelTemplate).join('');
       setupReels();
+    }
+
+    function syncReelBadge(reel, paused) {
+      const badge = reel && reel.querySelector('[data-reel-play-badge]');
+      if (!badge) return;
+      badge.textContent = paused ? '▶' : '❚❚';
+      badge.classList.toggle('opacity-100', paused);
+      badge.classList.toggle('scale-100', paused);
+      badge.classList.toggle('opacity-0', !paused);
+      badge.classList.toggle('scale-90', !paused);
     }
 
     function setupReels() {
@@ -586,15 +985,40 @@
       const reels = container.querySelectorAll('.reel');
       reels.forEach(function (reel) {
         const video = reel.querySelector('video');
-        if (video) video.pause();
+        if (!video) return;
+        video.pause();
+        video.muted = globalMuted;
+        const timeEl = reel.querySelector('[data-reel-time]');
+        const seekEl = reel.querySelector('[data-reel-seek]');
+        function refreshReelTime() {
+          const cur = video.currentTime || 0;
+          const dur = video.duration || 0;
+          if (timeEl) timeEl.textContent = formatTimeShort(cur) + ' / ' + formatTimeShort(dur);
+          if (seekEl && dur > 0 && document.activeElement !== seekEl) {
+            seekEl.value = String(Math.round((cur / dur) * 1000));
+          }
+        }
+        video.addEventListener('loadedmetadata', refreshReelTime);
+        video.addEventListener('timeupdate', refreshReelTime);
+        video.addEventListener('play', function () { syncReelBadge(reel, false); });
+        video.addEventListener('pause', function () { syncReelBadge(reel, true); });
+        if (seekEl) {
+          seekEl.addEventListener('input', function () {
+            if (!video.duration) return;
+            video.currentTime = (Number(seekEl.value) / 1000) * video.duration;
+            refreshReelTime();
+          });
+        }
       });
+
       reelObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           const video = entry.target.querySelector('video');
           if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
             if (video) {
               container.querySelectorAll('video').forEach(function (other) { if (other !== video) other.pause(); });
-              video.play().catch(function () {});
+              video.muted = globalMuted;
+              video.play().catch(function () { syncReelBadge(entry.target, true); });
             }
             const albumId = entry.target.getAttribute('data-reel-album');
             if (albumId) trackAlbumView(albumId);
@@ -603,6 +1027,7 @@
           }
         });
       }, { root: container, threshold: [0.6] });
+
       reels.forEach(function (reel) { reelObserver.observe(reel); });
       const first = container.querySelector('video');
       if (first) first.play().catch(function () {});
@@ -615,38 +1040,57 @@
       container.querySelectorAll('video').forEach(function (video) { video.pause(); });
     }
 
+    function pauseFeedVideos() {
+      stopFeedSlideTimer();
+      const feedEl = document.getElementById('feed');
+      if (!feedEl) return;
+      feedEl.querySelectorAll('video').forEach(function (video) { video.pause(); });
+    }
+
     function setTab(name) {
       state.tab = name;
       ['feed', 'reels', 'album'].forEach(function (tab) {
         const section = document.getElementById(tab);
         if (section) section.classList.toggle('hidden', tab !== name);
       });
+
       document.querySelectorAll('.tab-btn').forEach(function (button) {
         const active = button.getAttribute('data-tab') === name;
-        button.classList.toggle('bg-slate-800', active);
-        button.classList.toggle('text-white', active);
-        button.classList.toggle('text-slate-400', !active);
+        button.classList.toggle('bg-emerald-500', active);
+        button.classList.toggle('text-slate-950', active);
+        button.classList.toggle('font-bold', active);
+        button.classList.toggle('text-slate-300', !active);
       });
-      const filterButton = document.getElementById('filterToggle');
-      if (filterButton) filterButton.classList.toggle('hidden', name === 'reels');
-      const stories = document.getElementById('stories');
-      if (stories) stories.classList.toggle('hidden', name === 'reels');
+
+      const isReels = name === 'reels';
+      const storiesWrapper = document.getElementById('storiesWrapper');
+      const quickDaysWrapper = document.getElementById('quickDaysWrapper');
+      const header = document.getElementById('mainHeader');
       const feedMore = document.getElementById('feedMore');
+
+      if (storiesWrapper) storiesWrapper.classList.toggle('hidden', isReels);
+      if (quickDaysWrapper) quickDaysWrapper.classList.toggle('hidden', isReels);
       if (feedMore && name !== 'feed') feedMore.classList.add('hidden');
-      if (name === 'reels') {
-        const filterBar = document.getElementById('filterBar');
-        if (filterBar) filterBar.classList.add('hidden');
+      if (header) {
+        header.classList.toggle('bg-transparent', isReels);
+        header.classList.toggle('border-transparent', isReels);
       }
-      if (name === 'reels') {
+
+      if (isReels) {
+        pauseFeedVideos();
         renderReels();
       } else {
         pauseReels();
         if (name === 'feed') renderFeed();
-        else renderAlbumGrid();
+        else {
+          pauseFeedVideos();
+          renderAlbumGrid();
+        }
       }
     }
 
     function renderAll() {
+      updateFilterIndicators();
       renderStories();
       renderDayTabs();
       if (state.tab === 'feed') renderFeed();
@@ -654,37 +1098,79 @@
       else renderAlbumGrid();
     }
 
+    function openFilterDrawer() {
+      document.getElementById('filterDrawer').classList.remove('hidden');
+    }
+
+    function closeFilterDrawer() {
+      document.getElementById('filterDrawer').classList.add('hidden');
+    }
+
+    function resetAllFilters() {
+      document.getElementById('filterUnit').value = '';
+      document.getElementById('filterKategori').value = '';
+      document.getElementById('searchInput').value = '';
+      state.selectedDay = '';
+      state.visibleCount = PAGE_SIZE;
+      renderAll();
+      closeFilterDrawer();
+    }
+
     async function loadAlbumStats() {
       try {
         const result = await apiGet('getAlbumStats', { visitor_id: visitorId });
         if (result.status !== 'success') return;
         albumStats = result.data || {};
+        writeCache(CACHE_STATS_KEY, albumStats);
         renderAll();
         if (!document.getElementById('lightbox').classList.contains('hidden')) renderLightbox();
       } catch (e) {}
     }
 
-    async function loadMedia() {
+    function applyMediaDataset(mediaList, resetVisible) {
+      state.allMedia = Array.isArray(mediaList) ? mediaList : [];
+      if (resetVisible) state.visibleCount = PAGE_SIZE;
+      updateStats();
+      populateFilters();
+      renderDayTabs();
+      renderAll();
+    }
+
+    async function loadMedia(forceRefresh) {
       const feed = document.getElementById('feed');
       const gallery = document.getElementById('gallery');
       const empty = document.getElementById('emptyState');
       pauseReels();
+      pauseFeedVideos();
       if (empty) empty.classList.add('hidden');
-      feed.innerHTML = '<p class="text-center text-slate-500 text-sm py-12">Memuat galeri...</p>';
-      if (gallery) gallery.innerHTML = '<div class="col-span-full text-center py-12 text-slate-500 text-sm">Memuat galeri...</div>';
+
+      const cachedMedia = readCache(CACHE_MEDIA_KEY, null);
+      const cachedStats = readCache(CACHE_STATS_KEY, null);
+      const hasCache = Array.isArray(cachedMedia) && cachedMedia.length > 0;
+
+      if (hasCache) {
+        if (cachedStats && typeof cachedStats === 'object') albumStats = cachedStats;
+        applyMediaDataset(cachedMedia, !forceRefresh);
+      } else {
+        feed.innerHTML = '<div class="space-y-4 p-4">' +
+          '<div class="animate-pulse bg-white/[0.04] rounded-3xl h-96"></div>' +
+          '<div class="animate-pulse bg-white/[0.04] rounded-3xl h-96"></div>' +
+        '</div>';
+        if (gallery) gallery.innerHTML = '<div class="col-span-full text-center py-12 text-slate-500 text-xs">Memuat galeri...</div>';
+      }
+
       try {
         const result = await apiGet('getMedia', { status: 'published' });
         if (result.status !== 'success') throw new Error(result.message || 'Gagal memuat data');
-        state.allMedia = Array.isArray(result.data) ? result.data : [];
-        state.visibleCount = PAGE_SIZE;
-        state.selectedDay = '';
-        updateStats();
-        populateFilters();
-        renderDayTabs();
+        const freshMedia = Array.isArray(result.data) ? result.data : [];
+        writeCache(CACHE_MEDIA_KEY, freshMedia);
+        applyMediaDataset(freshMedia, !hasCache || Boolean(forceRefresh));
         await loadAlbumStats();
         openAlbumFromUrl();
       } catch (err) {
-        feed.innerHTML = '<p class="text-center text-red-400 text-sm py-12">Gagal memuat galeri. Coba refresh beberapa saat lagi.</p>';
+        if (!hasCache) {
+          feed.innerHTML = '<p class="text-center text-red-400 text-xs py-16">Gagal memuat galeri. Coba refresh beberapa saat lagi.</p>';
+        }
       }
     }
 
@@ -701,12 +1187,13 @@
       document.querySelectorAll('[data-like-album]').forEach(function (button) {
         if (button.getAttribute('data-like-album') !== albumId) return;
         button.classList.toggle('text-pink-400', stats.liked);
+        button.classList.toggle('bg-pink-500/15', stats.liked);
+        button.classList.toggle('text-slate-200', !stats.liked);
         const icon = button.querySelector('[data-like-icon]');
         if (icon) icon.textContent = stats.liked ? '❤️' : '🤍';
       });
       document.querySelectorAll('[data-reel-like]').forEach(function (button) {
         if (button.getAttribute('data-reel-like') !== albumId) return;
-        button.classList.toggle('text-pink-400', stats.liked);
         const icon = button.querySelector('[data-like-icon]');
         if (icon) icon.textContent = stats.liked ? '❤️' : '🤍';
       });
@@ -721,9 +1208,10 @@
       });
     }
 
-    async function toggleLike(albumId) {
+    async function toggleLike(albumId, forceLikeOnly) {
       const current = statsFor(albumId);
-      const nextLiked = !current.liked;
+      if (forceLikeOnly && current.liked) return;
+      const nextLiked = forceLikeOnly ? true : !current.liked;
       albumStats[albumId] = {
         likes: Math.max(0, current.likes + (nextLiked ? 1 : -1)),
         comments: current.comments,
@@ -731,6 +1219,7 @@
         liked: nextLiked,
         viewed: current.viewed
       };
+      writeCache(CACHE_STATS_KEY, albumStats);
       updateLikeButtons(albumId);
       try {
         const result = await apiPost({
@@ -746,8 +1235,10 @@
           liked: result.liked,
           viewed: statsFor(albumId).viewed
         };
+        writeCache(CACHE_STATS_KEY, albumStats);
       } catch (err) {
         albumStats[albumId] = current;
+        writeCache(CACHE_STATS_KEY, albumStats);
         showToast(err.message || 'Gagal menyimpan suka.');
       }
       updateLikeButtons(albumId);
@@ -766,6 +1257,7 @@
           liked: statsFor(albumId).liked,
           viewed: true
         };
+        writeCache(CACHE_STATS_KEY, albumStats);
         updateCount('data-view-count-for', albumId, result.views);
         if (!document.getElementById('lightbox').classList.contains('hidden')) renderLightbox();
       } catch (e) {}
@@ -773,6 +1265,7 @@
 
     function openComments(albumId) {
       stopPlay();
+      pauseFeedVideos();
       commentsAlbumId = albumId;
       let savedName = '';
       try { savedName = localStorage.getItem('persawi_comment_name') || ''; } catch (e) {}
@@ -791,31 +1284,35 @@
     async function loadComments() {
       const list = document.getElementById('commentsList');
       if (!commentsAlbumId) return;
-      list.innerHTML = '<p class="text-slate-500 text-center py-4">Memuat komentar...</p>';
+      list.innerHTML = '<p class="text-slate-500 text-center py-4 text-xs">Memuat komentar...</p>';
       try {
         const result = await apiGet('getComments', { batch_id: commentsAlbumId, limit: 100 });
         if (result.status !== 'success') throw new Error(result.message || 'Gagal');
         renderComments(Array.isArray(result.data) ? result.data : []);
       } catch (err) {
-        list.innerHTML = '<p class="text-red-400 text-center py-4">' + escapeHtml(err.message || 'Gagal memuat komentar.') + '</p>';
+        list.innerHTML = '<p class="text-red-400 text-center py-4 text-xs">' + escapeHtml(err.message || 'Gagal memuat komentar.') + '</p>';
       }
     }
 
     function renderComments(comments) {
       const list = document.getElementById('commentsList');
       if (!comments.length) {
-        list.innerHTML = '<p class="text-slate-500 text-center py-4">Belum ada komentar. Jadilah yang pertama.</p>';
+        list.innerHTML = '<p class="text-slate-500 text-center py-6 text-xs">Belum ada komentar. Jadilah yang pertama berkomentar!</p>';
         return;
       }
       list.innerHTML = comments.map(function (comment) {
         const text = escapeHtml(comment.text || '').replace(/\n/g, '<br>');
+        const initial = escapeHtml((comment.name || 'A').slice(0, 1).toUpperCase());
         return `
-          <div class="border border-slate-700 rounded-lg p-3 bg-slate-950/40">
-            <div class="flex items-center justify-between gap-2">
-              <p class="text-xs font-semibold text-slate-200">${escapeHtml(comment.name || 'Anonim')}</p>
-              <p class="text-[10px] text-slate-500">${escapeHtml(comment.created_at || '')}</p>
+          <div class="flex gap-2.5 p-3 rounded-2xl bg-white/[0.04] border border-white/[0.06]">
+            <div class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-[11px] font-bold shrink-0">${initial}</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-xs font-bold text-white truncate">${escapeHtml(comment.name || 'Anonim')}</p>
+                <p class="text-[10px] text-slate-500 shrink-0">${escapeHtml(comment.created_at || '')}</p>
+              </div>
+              <p class="text-xs text-slate-300 mt-1 break-words leading-relaxed">${text}</p>
             </div>
-            <p class="text-sm text-slate-300 mt-1 break-words">${text}</p>
           </div>
         `;
       }).join('');
@@ -836,7 +1333,7 @@
       const album = getAlbums(true).find(function (entry) { return entry.id === commentsAlbumId; });
       const itemId = album ? album.items[0].id : commentsAlbumId;
       btn.disabled = true;
-      btn.textContent = 'Mengirim...';
+      btn.textContent = '...';
       try {
         const result = await apiPost({
           action: 'addComment', batch_id: commentsAlbumId, item_id: itemId,
@@ -849,6 +1346,7 @@
           likes: result.likes, comments: result.comments, views: result.views,
           liked: statsFor(commentsAlbumId).liked, viewed: statsFor(commentsAlbumId).viewed
         };
+        writeCache(CACHE_STATS_KEY, albumStats);
         updateCount('data-comment-count-for', commentsAlbumId, result.comments);
         await loadComments();
         if (!document.getElementById('lightbox').classList.contains('hidden')) renderLightbox();
@@ -905,7 +1403,7 @@
       shareState.index = Number(index) || 0;
       const item = currentShareItem();
       const preview = document.getElementById('sharePreview');
-      if (item) preview.innerHTML = previewHtml(item, 200, 'w-full h-full object-cover');
+      if (item) preview.innerHTML = previewHtml(item, 200, 'w-full h-full object-cover', { preload: 'none' });
       else preview.innerHTML = '<span class="text-2xl">📤</span>';
       document.getElementById('shareCaption').textContent = currentShareText();
       document.getElementById('shareMeta').textContent = item ? [item.unit, item.uploader, item.timestamp].filter(Boolean).join(' • ') : 'Galeri dokumentasi acara';
@@ -1004,6 +1502,7 @@
 
     function openAlbum(albumId, index) {
       stopPlay();
+      pauseFeedVideos();
       const album = getAlbums(true).find(function (entry) { return entry.id === albumId; });
       if (!album || album.items.length === 0) return;
       const safeIndex = Math.max(0, Math.min(index || 0, album.items.length - 1));
@@ -1012,6 +1511,9 @@
       const lightbox = document.getElementById('lightbox');
       lightbox.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
+      if (album.items.length > 1 && album.items[safeIndex].filetype !== 'video') {
+        startPlay();
+      }
       trackAlbumView(album.id);
     }
 
@@ -1024,248 +1526,326 @@
       const meta = document.getElementById('lightboxMeta');
       const content = document.getElementById('lightboxContent');
       const thumbs = document.getElementById('lightboxThumbs');
-  const counter = document.getElementById('lightboxCounter');
+      const counter = document.getElementById('lightboxCounter');
 
-  title.textContent = item.keterangan || item.filename || 'Dokumentasi';
-  meta.textContent = [item.unit, item.uploader, item.timestamp].filter(Boolean).join(' • ');
-  const stats = statsFor(state.currentAlbum.id);
-  const statsEl = document.getElementById('lightboxStats');
-  if (statsEl) statsEl.textContent = stats.likes + ' suka • ' + stats.comments + ' komentar • ' + stats.views + ' views';
-  const likeButton = document.querySelector('[data-like-current]');
-  if (likeButton) {
-    likeButton.textContent = stats.liked ? '❤️' : '🤍';
-    likeButton.classList.toggle('text-pink-400', stats.liked);
-  }
+      title.textContent = item.keterangan || item.filename || 'Dokumentasi';
+      meta.textContent = [item.unit, item.uploader, item.timestamp].filter(Boolean).join(' • ');
+      const stats = statsFor(state.currentAlbum.id);
+      const statsEl = document.getElementById('lightboxStats');
+      if (statsEl) statsEl.textContent = stats.likes + ' suka • ' + stats.comments + ' komentar • ' + stats.views + ' views';
+      const likeButton = document.querySelector('[data-like-current]');
+      if (likeButton) {
+        likeButton.textContent = stats.liked ? '❤️' : '🤍';
+        likeButton.classList.toggle('text-pink-400', stats.liked);
+      }
 
-  const isR2 = item.storage_type === 'r2';
-  const mediaUrl = safeUrl(item.drive_url);
+      const isR2 = item.storage_type === 'r2';
+      const mediaUrl = safeUrl(item.drive_url);
 
-  if (isR2) {
-    if (item.filetype === 'video') {
-      const poster = item.poster_url ? ` poster="${escapeHtml(item.poster_url)}"` : '';
-      content.innerHTML = `<video src="${escapeHtml(mediaUrl)}"${poster} controls autoplay playsinline class="w-full max-h-[70vh] rounded-lg bg-black"></video>`;
-    } else {
-      content.innerHTML = `<img src="${escapeHtml(mediaUrl)}" alt="${escapeHtml(title.textContent)}" class="max-w-full max-h-[70vh] object-contain rounded-lg">`;
+      if (isR2) {
+        if (item.filetype === 'video') {
+          stopPlay();
+          const poster = item.poster_url ? ` poster="${escapeHtml(item.poster_url)}"` : '';
+          content.innerHTML = `<video src="${escapeHtml(mediaUrl)}"${poster} controls autoplay playsinline class="w-full max-h-[70vh] rounded-2xl bg-black"></video>`;
+        } else {
+          content.innerHTML = `<img src="${escapeHtml(mediaUrl)}" alt="${escapeHtml(title.textContent)}" class="max-w-full max-h-[70vh] object-contain rounded-2xl">`;
+        }
+      } else if (item.filetype === 'video') {
+        stopPlay();
+        content.innerHTML = `<iframe src="${escapeHtml(previewUrl(item.file_id))}" class="w-full h-[65vh] rounded-2xl bg-black" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+      } else {
+        content.innerHTML = `<img src="${escapeHtml(driveThumbUrl(item.file_id, 1600))}" onerror="imgFallbackChain(this, '${escapeHtml(item.file_id)}', 1600)" alt="${escapeHtml(title.textContent)}" class="max-w-full max-h-[70vh] object-contain rounded-2xl">`;
+      }
+
+      counter.textContent = items.length > 1 ? `${index + 1} / ${items.length}` : '';
+      const prev = document.querySelector('[data-lightbox-prev]');
+      const next = document.querySelector('[data-lightbox-next]');
+      const play = document.querySelector('[data-lightbox-play]');
+      if (prev) prev.style.visibility = items.length > 1 ? 'visible' : 'hidden';
+      if (next) next.style.visibility = items.length > 1 ? 'visible' : 'hidden';
+      if (play) play.classList.toggle('hidden', items.length < 2 || item.filetype === 'video');
+
+      thumbs.innerHTML = items.map(function (entry, i) {
+        const active = i === index ? 'ring-2 ring-emerald-400 scale-105' : 'opacity-50 hover:opacity-100';
+        return `<button type="button" data-thumb="${i}" class="shrink-0 w-14 h-14 rounded-xl overflow-hidden bg-slate-900 transition ${active}">${previewHtml(entry, 200, 'w-full h-full object-cover', { preload: 'none' })}</button>`;
+      }).join('');
+
+      resetPlayProgress();
+      updatePlayButton();
     }
-  } else if (item.filetype === 'video') {
-    content.innerHTML = `<iframe src="${escapeHtml(previewUrl(item.file_id))}" class="w-full h-[65vh] rounded-lg bg-black" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
-  } else {
-    content.innerHTML = `<img src="${escapeHtml(driveThumbUrl(item.file_id, 1600))}" onerror="imgFallbackChain(this, '${escapeHtml(item.file_id)}', 1600)" alt="${escapeHtml(title.textContent)}" class="max-w-full max-h-[70vh] object-contain rounded-lg">`;
-  }
 
-  counter.textContent = items.length > 1 ? `${index + 1} / ${items.length}` : '';
-  const prev = document.querySelector('[data-lightbox-prev]');
-  const next = document.querySelector('[data-lightbox-next]');
-  const play = document.querySelector('[data-lightbox-play]');
-  if (prev) prev.style.visibility = items.length > 1 ? 'visible' : 'hidden';
-  if (next) next.style.visibility = items.length > 1 ? 'visible' : 'hidden';
-  if (play) play.classList.toggle('hidden', items.length < 2 || item.filetype === 'video');
+    function moveLightbox(step) {
+      if (state.currentAlbum.items.length < 2) return;
+      const total = state.currentAlbum.items.length;
+      state.currentAlbum.index = (state.currentAlbum.index + step + total) % total;
+      renderLightbox();
+      if (state.currentAlbum.items[state.currentAlbum.index].filetype !== 'video') {
+        startPlay();
+      }
+    }
 
-  thumbs.innerHTML = items.map(function (entry, i) {
-    const active = i === index ? 'ring-2 ring-emerald-400' : 'opacity-60 hover:opacity-100';
-    return `<button type="button" data-thumb="${i}" class="shrink-0 w-14 h-14 rounded-lg overflow-hidden bg-slate-800 ${active}">${previewHtml(entry, 200, 'w-full h-full object-cover')}</button>`;
-  }).join('');
+    function closeLightbox() {
+      stopPlay();
+      document.getElementById('lightbox').classList.add('hidden');
+      document.getElementById('lightboxContent').innerHTML = '';
+      document.getElementById('lightboxThumbs').innerHTML = '';
+      document.body.style.overflow = '';
+      state.currentAlbum = { id: '', items: [], index: 0 };
+      if (state.tab === 'feed') setupFeedObservers();
+    }
 
-  resetPlayProgress();
-  updatePlayButton();
-}
+    function resetPlayProgress() {
+      if (state.playing) state.playStartedAt = Date.now();
+      const bar = document.getElementById('playProgress');
+      if (bar) bar.style.width = '0%';
+    }
 
-function moveLightbox(step) {
-  if (state.currentAlbum.items.length < 2) return;
-  const total = state.currentAlbum.items.length;
-  state.currentAlbum.index = (state.currentAlbum.index + step + total) % total;
-  renderLightbox();
-}
+    function updatePlayProgress() {
+      if (!state.playing) return;
+      const percent = Math.min(100, Math.round(((Date.now() - state.playStartedAt) / SLIDESHOW_MS) * 100));
+      const bar = document.getElementById('playProgress');
+      if (bar) bar.style.width = percent + '%';
+    }
 
-function closeLightbox() {
-  stopPlay();
-  document.getElementById('lightbox').classList.add('hidden');
-  document.getElementById('lightboxContent').innerHTML = '';
-  document.getElementById('lightboxThumbs').innerHTML = '';
-  document.body.style.overflow = '';
-  state.currentAlbum = { id: '', items: [], index: 0 };
-}
-
-function resetPlayProgress() {
-  if (state.playing) state.playStartedAt = Date.now();
-  const bar = document.getElementById('playProgress');
-  if (bar) bar.style.width = '0%';
-}
-
-function updatePlayProgress() {
-  if (!state.playing) return;
-  const percent = Math.min(100, Math.round(((Date.now() - state.playStartedAt) / SLIDESHOW_MS) * 100));
-  const bar = document.getElementById('playProgress');
-  if (bar) bar.style.width = percent + '%';
-}
-
-function startPlay() {
-  const items = state.currentAlbum.items;
-  if (items.length < 2 || items[state.currentAlbum.index].filetype === 'video') return;
-  stopPlay();
-  state.playing = true;
-  state.playStartedAt = Date.now();
-  state.playTimer = setInterval(function () {
-    updatePlayProgress();
-    if (Date.now() - state.playStartedAt >= SLIDESHOW_MS) {
+    function startPlay() {
+      const items = state.currentAlbum.items;
+      if (items.length < 2 || items[state.currentAlbum.index].filetype === 'video') return;
+      stopPlay();
+      state.playing = true;
       state.playStartedAt = Date.now();
-      moveLightbox(1);
+      state.playTimer = setInterval(function () {
+        updatePlayProgress();
+        if (Date.now() - state.playStartedAt >= SLIDESHOW_MS) {
+          state.playStartedAt = Date.now();
+          moveLightbox(1);
+        }
+      }, 100);
+      updatePlayButton();
     }
-  }, 100);
-  updatePlayButton();
-}
 
-function stopPlay() {
-  if (state.playTimer) clearInterval(state.playTimer);
-  state.playTimer = null;
-  state.playing = false;
-  const bar = document.getElementById('playProgress');
-  if (bar) bar.style.width = '0%';
-  updatePlayButton();
-}
+    function stopPlay() {
+      if (state.playTimer) clearInterval(state.playTimer);
+      state.playTimer = null;
+      state.playing = false;
+      const bar = document.getElementById('playProgress');
+      if (bar) bar.style.width = '0%';
+      updatePlayButton();
+    }
 
-function togglePlay() {
-  if (state.playing) stopPlay();
-  else startPlay();
-}
+    function togglePlay() {
+      if (state.playing) stopPlay();
+      else startPlay();
+    }
 
-function updatePlayButton() {
-  const button = document.querySelector('[data-lightbox-play]');
-  if (!button) return;
-  button.textContent = state.playing ? '❚❚' : '▶';
-  button.title = state.playing ? 'Jeda slideshow' : 'Putar slideshow';
-}
+    function updatePlayButton() {
+      const button = document.querySelector('[data-lightbox-play]');
+      if (!button) return;
+      button.textContent = state.playing ? '❚❚' : '▶';
+      button.title = state.playing ? 'Jeda slideshow' : 'Putar slideshow';
+    }
 
-async function downloadCurrent() {
-  const item = state.currentAlbum.items[state.currentAlbum.index];
-  if (!item) return;
-  if (item.storage_type === 'r2') downloadR2File(item.drive_url, item.filename || 'file');
-  else downloadDriveFile(item.file_id, item.filename || 'file');
-}
+    async function downloadCurrent() {
+      const item = state.currentAlbum.items[state.currentAlbum.index];
+      if (!item) return;
+      if (item.storage_type === 'r2') downloadR2File(item.drive_url, item.filename || 'file');
+      else downloadDriveFile(item.file_id, item.filename || 'file');
+    }
 
-async function downloadAlbumById(albumId) {
-  const album = getAlbums(true).find(function (entry) { return entry.id === albumId; });
-  if (!album || !album.items.length) return;
-  if (album.items.length > 50 && !confirm('Album ini berisi ' + album.items.length + ' file. Lanjutkan membuat ZIP?')) return;
-  try {
-    const result = await downloadR2FilesZip(album.items, album.id, function (done, total, name) {
-      showToast('Menyiapkan ZIP ' + done + '/' + total + (name ? ': ' + name : ''));
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toast.classList.add('hidden'); }, 3500);
+    }
+
+    document.getElementById('stories').addEventListener('click', function (event) {
+      const button = event.target.closest('[data-story-album]');
+      if (button) openAlbum(button.getAttribute('data-story-album'), 0);
     });
-    if (!result.zip) showToast('Album ini hanya berisi file Drive. Gunakan tombol Drive pada tiap file.');
-    else if (result.driveItems && result.driveItems.length) showToast('ZIP R2 selesai. ' + result.driveItems.length + ' file Drive tidak dapat di-ZIP.');
-    else showToast('ZIP album selesai diunduh.');
-  } catch (err) {
-    showToast('Gagal membuat ZIP: ' + err.message);
-  }
-}
 
-let toastTimer = null;
-function showToast(message) {
-  const toast = document.getElementById('toast');
-  toast.textContent = message;
-  toast.classList.remove('hidden');
-  if (toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(function () { toast.classList.add('hidden'); }, 4000);
-}
+    const feedSection = document.getElementById('feed');
 
-document.getElementById('stories').addEventListener('click', function (event) {
-  const button = event.target.closest('[data-story-album]');
-  if (button) openAlbum(button.getAttribute('data-story-album'), 0);
-});
+    feedSection.addEventListener('pointerenter', function (event) {
+      const post = event.target.closest('[data-feed-post-album]');
+      if (post) stopFeedSlideTimer();
+    }, true);
 
-document.getElementById('feed').addEventListener('click', function (event) {
-  const prev = event.target.closest('[data-feed-prev]');
-  const next = event.target.closest('[data-feed-next]');
-  const dot = event.target.closest('[data-feed-dot]');
-  if (prev || next || dot) {
-    const albumId = (prev || next || dot).getAttribute(prev ? 'data-feed-prev' : (next ? 'data-feed-next' : 'data-feed-dot'));
-    const wrapper = document.querySelector('[data-carousel-album="' + albumId + '"]');
-    const album = getAlbums(true).find(function (entry) { return entry.id === albumId; });
-    if (!wrapper || !album) return;
-    let index = parseInt(wrapper.getAttribute('data-carousel-index'), 10) || 0;
-    if (prev) index = (index - 1 + album.items.length) % album.items.length;
-    if (next) index = (index + 1) % album.items.length;
-    if (dot) index = parseInt(dot.getAttribute('data-index'), 10) || 0;
-    wrapper.setAttribute('data-carousel-index', index);
-    wrapper.innerHTML = carouselMedia(album, index);
-    return;
-  }
-  const open = event.target.closest('[data-feed-open]');
-  if (open) {
-    openAlbum(open.getAttribute('data-feed-open'), parseInt(open.getAttribute('data-index'), 10) || 0);
-    return;
-  }
-  const like = event.target.closest('[data-like-album]');
-  if (like) { toggleLike(like.getAttribute('data-like-album')); return; }
-  const comment = event.target.closest('[data-comment-album]');
-  if (comment) { openComments(comment.getAttribute('data-comment-album')); return; }
-  const share = event.target.closest('[data-share-album]');
-  if (share) { openShare(share.getAttribute('data-share-album'), 0); }
-});
+    feedSection.addEventListener('pointerleave', function (event) {
+      const post = event.target.closest('[data-feed-post-album]');
+      if (!post) return;
+      const albumId = post.getAttribute('data-feed-post-album');
+      if (albumId && albumId === activeFeedSlideAlbumId) startFeedSlideTimer(albumId);
+    }, true);
 
-document.getElementById('reelsContainer').addEventListener('click', function (event) {
-  const toggle = event.target.closest('[data-reel-toggle]');
-  if (toggle) {
-    const video = toggle.closest('.reel').querySelector('video');
-    if (video.paused) video.play().catch(function () {});
-    else video.pause();
-    return;
-  }
-  const mute = event.target.closest('[data-reel-mute]');
-  if (mute) {
-    const video = mute.closest('.reel').querySelector('video');
-    video.muted = !video.muted;
-    const icon = mute.querySelector('[data-mute-icon]');
-    if (icon) icon.textContent = video.muted ? '🔇' : '🔊';
-    return;
-  }
-  const like = event.target.closest('[data-reel-like]');
-  if (like) { toggleLike(like.getAttribute('data-reel-like')); return; }
-  const comment = event.target.closest('[data-reel-comment]');
-  if (comment) { openComments(comment.getAttribute('data-reel-comment')); return; }
-  const share = event.target.closest('[data-reel-share]');
-  if (share) {
-    const albumId = share.getAttribute('data-reel-share');
-    const reel = share.closest('.reel');
-    const itemId = reel.getAttribute('data-reel-item');
-    const album = getAlbums(true).find(function (entry) { return entry.id === albumId; });
-    const index = album ? Math.max(0, album.items.findIndex(function (item) { return item.id === itemId; })) : 0;
-    openShare(albumId, index);
-  }
-});
+    feedSection.addEventListener('click', function (event) {
+      const prev = event.target.closest('[data-feed-prev]');
+      const next = event.target.closest('[data-feed-next]');
+      if (prev || next) {
+        const albumId = (prev || next).getAttribute(prev ? 'data-feed-prev' : 'data-feed-next');
+        const wrapper = document.querySelector('[data-carousel-album="' + albumId + '"]');
+        const album = getAlbums(true).find(function (entry) { return entry.id === albumId; });
+        if (!wrapper || !album) return;
+        let index = parseInt(wrapper.getAttribute('data-carousel-index'), 10) || 0;
+        if (prev) index = (index - 1 + album.items.length) % album.items.length;
+        if (next) index = (index + 1) % album.items.length;
+        setCarouselSlide(albumId, index, true);
+        return;
+      }
 
-document.getElementById('gallery').addEventListener('click', function (event) {
-  const trigger = event.target.closest('[data-album]');
-  if (trigger) openAlbum(trigger.getAttribute('data-album'), 0);
-});
+      const muteBtn = event.target.closest('[data-feed-mute]');
+      if (muteBtn) {
+        globalMuted = !globalMuted;
+        feedSection.querySelectorAll('video').forEach(function (v) { v.muted = globalMuted; });
+        feedSection.querySelectorAll('[data-feed-mute]').forEach(function (btn) {
+          btn.textContent = globalMuted ? '🔇' : '🔊';
+        });
+        return;
+      }
 
-document.querySelectorAll('.tab-btn').forEach(function (button) {
-  button.addEventListener('click', function () { setTab(button.getAttribute('data-tab')); });
-});
+      const expandBtn = event.target.closest('[data-feed-expand]');
+      const openVideoBtn = event.target.closest('[data-feed-open-video]');
+      if (expandBtn || openVideoBtn) {
+        const wrapper = (expandBtn || openVideoBtn).closest('[data-carousel-album]');
+        if (wrapper) {
+          openAlbum(wrapper.getAttribute('data-carousel-album'), parseInt(wrapper.getAttribute('data-carousel-index'), 10) || 0);
+        }
+        return;
+      }
 
-document.getElementById('filterToggle').addEventListener('click', function () {
-  document.getElementById('filterBar').classList.toggle('hidden');
-});
+      const vidToggle = event.target.closest('[data-feed-video-toggle]');
+      if (vidToggle) {
+        const wrapper = vidToggle.closest('[data-carousel-album]');
+        const video = wrapper && wrapper.querySelector('video');
+        const albumId = wrapper && wrapper.getAttribute('data-carousel-album');
+        const now = Date.now();
+        if (now - lastTapTime < 280 && albumId) {
+          lastTapTime = 0;
+          triggerHeartBurst(wrapper.firstElementChild);
+          toggleLike(albumId, true);
+          return;
+        }
+        lastTapTime = now;
+        if (video) {
+          if (video.paused) {
+            video.muted = globalMuted;
+            video.play().catch(function () {});
+          } else {
+            video.pause();
+          }
+        }
+        return;
+      }
 
-['filterUnit', 'filterKategori'].forEach(function (id) {
-  document.getElementById(id).addEventListener('change', function () {
-    state.visibleCount = PAGE_SIZE;
-    renderAll();
-  });
-});
+      const stage = event.target.closest('[data-feed-stage]');
+      if (stage) {
+        const albumId = stage.getAttribute('data-feed-stage');
+        const index = parseInt(stage.getAttribute('data-index'), 10) || 0;
+        const now = Date.now();
+        if (now - lastTapTime < 280) {
+          if (singleTapTimer) clearTimeout(singleTapTimer);
+          lastTapTime = 0;
+          triggerHeartBurst(stage.parentElement);
+          toggleLike(albumId, true);
+          return;
+        }
+        lastTapTime = now;
+        singleTapTimer = setTimeout(function () {
+          openAlbum(albumId, index);
+        }, 260);
+        return;
+      }
 
-document.getElementById('searchInput').addEventListener('input', function () {
-  state.visibleCount = PAGE_SIZE;
-  renderAll();
-});
+      const like = event.target.closest('[data-like-album]');
+      if (like) { toggleLike(like.getAttribute('data-like-album'), false); return; }
+      const comment = event.target.closest('[data-comment-album]');
+      if (comment) { openComments(comment.getAttribute('data-comment-album')); return; }
+      const share = event.target.closest('[data-share-album]');
+      if (share) { openShare(share.getAttribute('data-share-album'), 0); }
+    });
 
-document.getElementById('dayTabs').addEventListener('click', function (event) {
-  const button = event.target.closest('[data-day]');
-  if (!button) return;
-  state.selectedDay = button.getAttribute('data-day') || '';
-  state.visibleCount = PAGE_SIZE;
-  renderAll();
-});
+    document.getElementById('reelsContainer').addEventListener('click', function (event) {
+      const toggle = event.target.closest('[data-reel-toggle]');
+      if (toggle) {
+        const reel = toggle.closest('.reel');
+        const albumId = reel.getAttribute('data-reel-album');
+        const video = reel.querySelector('video');
+        const now = Date.now();
+        if (now - lastTapTime < 280 && albumId) {
+          lastTapTime = 0;
+          triggerHeartBurst(reel);
+          toggleLike(albumId, true);
+          return;
+        }
+        lastTapTime = now;
+        if (!video) return;
+        if (video.paused) {
+          video.muted = globalMuted;
+          video.play().catch(function () {});
+        } else {
+          video.pause();
+        }
+        return;
+      }
+      const mute = event.target.closest('[data-reel-mute]');
+      if (mute) {
+        globalMuted = !globalMuted;
+        const container = document.getElementById('reelsContainer');
+        container.querySelectorAll('video').forEach(function (v) { v.muted = globalMuted; });
+        container.querySelectorAll('[data-mute-icon]').forEach(function (icon) {
+          icon.textContent = globalMuted ? '🔇' : '🔊';
+        });
+        return;
+      }
+      const like = event.target.closest('[data-reel-like]');
+      if (like) { toggleLike(like.getAttribute('data-reel-like'), false); return; }
+      const comment = event.target.closest('[data-reel-comment]');
+      if (comment) { openComments(comment.getAttribute('data-reel-comment')); return; }
+      const share = event.target.closest('[data-reel-share]');
+      if (share) {
+        const albumId = share.getAttribute('data-reel-share');
+        const reel = share.closest('.reel');
+        const itemId = reel.getAttribute('data-reel-item');
+        const album = getAlbums(true).find(function (entry) { return entry.id === albumId; });
+        const index = album ? Math.max(0, album.items.findIndex(function (item) { return item.id === itemId; })) : 0;
+        openShare(albumId, index);
+      }
+    });
+
+    document.getElementById('gallery').addEventListener('click', function (event) {
+      const trigger = event.target.closest('[data-album]');
+      if (trigger) openAlbum(trigger.getAttribute('data-album'), 0);
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(function (button) {
+      button.addEventListener('click', function () { setTab(button.getAttribute('data-tab')); });
+    });
+
+    document.getElementById('filterToggle').addEventListener('click', openFilterDrawer);
+    document.getElementById('filterDrawer').addEventListener('click', function (event) {
+      if (event.target === this) closeFilterDrawer();
+    });
+
+    ['filterUnit', 'filterKategori'].forEach(function (id) {
+      document.getElementById(id).addEventListener('change', function () {
+        state.visibleCount = PAGE_SIZE;
+        renderAll();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', function () {
+      state.visibleCount = PAGE_SIZE;
+      renderAll();
+    });
+
+    document.getElementById('dayTabs').addEventListener('click', function (event) {
+      const button = event.target.closest('[data-day]');
+      if (!button) return;
+      state.selectedDay = button.getAttribute('data-day') || '';
+      state.visibleCount = PAGE_SIZE;
+      renderAll();
+    });
 
     document.getElementById('loadMore').addEventListener('click', function () {
       state.visibleCount += PAGE_SIZE;
@@ -1277,97 +1857,102 @@ document.getElementById('dayTabs').addEventListener('click', function (event) {
       renderFeed();
     });
 
-if ('IntersectionObserver' in window) {
-  const observer = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (!entry.isIntersecting) return;
-      if (entry.target.id === 'loadMoreFeed' && state.tab === 'feed') {
-        state.visibleCount += PAGE_SIZE;
-        renderFeed();
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          if (entry.target.id === 'loadMoreFeed' && state.tab === 'feed') {
+            state.visibleCount += PAGE_SIZE;
+            renderFeed();
+            return;
+          }
+          if (entry.target.id === 'loadMore' && state.tab === 'album') {
+            state.visibleCount += PAGE_SIZE;
+            renderAll();
+          }
+        });
+      }, { rootMargin: '250px' });
+      observer.observe(document.getElementById('loadMore'));
+      observer.observe(document.getElementById('loadMoreFeed'));
+    }
+
+    document.getElementById('lightbox').addEventListener('click', function (event) {
+      if (event.target === this || event.target.closest('[data-close-lightbox]')) { closeLightbox(); return; }
+      const thumb = event.target.closest('[data-thumb]');
+      if (thumb) {
+        state.currentAlbum.index = parseInt(thumb.getAttribute('data-thumb'), 10) || 0;
+        renderLightbox();
+        if (state.currentAlbum.items[state.currentAlbum.index].filetype !== 'video') startPlay();
         return;
       }
-      if (entry.target.id === 'loadMore' && state.tab === 'album') {
-        state.visibleCount += PAGE_SIZE;
-        renderAll();
+      if (event.target.closest('[data-lightbox-prev]')) moveLightbox(-1);
+      if (event.target.closest('[data-lightbox-next]')) moveLightbox(1);
+      if (event.target.closest('[data-lightbox-play]')) togglePlay();
+      if (event.target.closest('[data-like-current]')) toggleLike(state.currentAlbum.id, false);
+      if (event.target.closest('[data-comment-current]')) openComments(state.currentAlbum.id);
+      if (event.target.closest('[data-share-current]')) openShare(state.currentAlbum.id, state.currentAlbum.index);
+      if (event.target.closest('[data-download-current]')) downloadCurrent();
+      if (event.target.closest('[data-lightbox-fullscreen]')) {
+        const lightbox = document.getElementById('lightbox');
+        if (!document.fullscreenElement) { if (lightbox.requestFullscreen) lightbox.requestFullscreen(); }
+        else if (document.exitFullscreen) document.exitFullscreen();
       }
     });
-  }, { rootMargin: '200px' });
-  observer.observe(document.getElementById('loadMore'));
-  observer.observe(document.getElementById('loadMoreFeed'));
-}
 
-document.getElementById('lightbox').addEventListener('click', function (event) {
-  if (event.target === this || event.target.closest('[data-close-lightbox]')) { closeLightbox(); return; }
-  const thumb = event.target.closest('[data-thumb]');
-  if (thumb) { state.currentAlbum.index = parseInt(thumb.getAttribute('data-thumb'), 10) || 0; renderLightbox(); return; }
-  if (event.target.closest('[data-lightbox-prev]')) moveLightbox(-1);
-  if (event.target.closest('[data-lightbox-next]')) moveLightbox(1);
-  if (event.target.closest('[data-lightbox-play]')) togglePlay();
-  if (event.target.closest('[data-like-current]')) toggleLike(state.currentAlbum.id);
-  if (event.target.closest('[data-comment-current]')) openComments(state.currentAlbum.id);
-  if (event.target.closest('[data-share-current]')) openShare(state.currentAlbum.id, state.currentAlbum.index);
-  if (event.target.closest('[data-download-current]')) downloadCurrent();
-  if (event.target.closest('[data-lightbox-fullscreen]')) {
-    const lightbox = document.getElementById('lightbox');
-    if (!document.fullscreenElement) { if (lightbox.requestFullscreen) lightbox.requestFullscreen(); }
-    else if (document.exitFullscreen) document.exitFullscreen();
-  }
-});
+    document.getElementById('shareModal').addEventListener('click', function (event) {
+      if (event.target === this || event.target.closest('[data-close-share]')) { closeShare(); return; }
+      const button = event.target.closest('[data-share]');
+      if (button) shareTo(button.getAttribute('data-share'));
+    });
 
-document.getElementById('shareModal').addEventListener('click', function (event) {
-  if (event.target === this || event.target.closest('[data-close-share]')) { closeShare(); return; }
-  const button = event.target.closest('[data-share]');
-  if (button) shareTo(button.getAttribute('data-share'));
-});
+    document.getElementById('commentsModal').addEventListener('click', function (event) {
+      if (event.target === this || event.target.closest('[data-close-comments]')) closeComments();
+    });
 
-document.getElementById('commentsModal').addEventListener('click', function (event) {
-  if (event.target === this || event.target.closest('[data-close-comments]')) closeComments();
-});
+    document.addEventListener('keydown', function (event) {
+      const lightbox = document.getElementById('lightbox');
+      if (lightbox.classList.contains('hidden')) return;
+      if (event.key === 'Escape') closeLightbox();
+      if (event.key === 'ArrowLeft') moveLightbox(-1);
+      if (event.key === 'ArrowRight') moveLightbox(1);
+      if (event.code === 'Space') { event.preventDefault(); togglePlay(); }
+    });
 
-document.addEventListener('keydown', function (event) {
-  const lightbox = document.getElementById('lightbox');
-  if (lightbox.classList.contains('hidden')) return;
-  if (event.key === 'Escape') closeLightbox();
-  if (event.key === 'ArrowLeft') moveLightbox(-1);
-  if (event.key === 'ArrowRight') moveLightbox(1);
-  if (event.code === 'Space') { event.preventDefault(); togglePlay(); }
-});
+    let touchStartX = 0;
+    let touchStartY = 0;
+    const lightboxContent = document.getElementById('lightboxContent');
+    lightboxContent.addEventListener('touchstart', function (event) {
+      if (!event.touches.length) return;
+      touchStartX = event.touches[0].clientX;
+      touchStartY = event.touches[0].clientY;
+    }, { passive: true });
+    lightboxContent.addEventListener('touchend', function (event) {
+      if (!event.changedTouches.length) return;
+      const dx = event.changedTouches[0].clientX - touchStartX;
+      const dy = event.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) moveLightbox(dx < 0 ? 1 : -1);
+    }, { passive: true });
 
-let touchStartX = 0;
-let touchStartY = 0;
-const lightboxContent = document.getElementById('lightboxContent');
-lightboxContent.addEventListener('touchstart', function (event) {
-  if (!event.touches.length) return;
-  touchStartX = event.touches[0].clientX;
-  touchStartY = event.touches[0].clientY;
-}, { passive: true });
-lightboxContent.addEventListener('touchend', function (event) {
-  if (!event.changedTouches.length) return;
-  const dx = event.changedTouches[0].clientX - touchStartX;
-  const dy = event.changedTouches[0].clientY - touchStartY;
-  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) moveLightbox(dx < 0 ? 1 : -1);
-}, { passive: true });
+    const session = getStoredUser();
+    if (session && getStoredToken()) {
+      const link = document.getElementById('sessionLink');
+      link.textContent = 'Dashboard';
+      const rolePages = {
+        'admin': 'admin.html',
+        'media': 'media.html',
+        'pendamping': 'pendamping.html',
+        'juri': 'penilaian.html'
+      };
+      link.href = rolePages[session.role] || 'media.html';
+    }
 
-const session = getStoredUser();
-if (session && getStoredToken()) {
-  const link = document.getElementById('sessionLink');
-  link.textContent = 'Dashboard';
-  const rolePages = {
-    'admin': 'admin.html',
-    'media': 'media.html',
-    'pendamping': 'pendamping.html',
-    'juri': 'penilaian.html'
-  };
-  link.href = rolePages[session.role] || 'media.html';
-}
+    loadSiteConfig().then(function (cfg) {
+      const name = cfg.EVENT_NAME || 'PERSAWI 2026';
+      document.getElementById('eventName').textContent = name;
+      document.title = 'Media Center • ' + name;
+    });
 
-loadSiteConfig().then(function (cfg) {
-  const name = cfg.EVENT_NAME || 'PERSAWI 2026';
-  document.getElementById('eventName').textContent = name;
-  document.title = 'Galeri ' + name;
-});
-
-loadMedia();
+    loadMedia(false);
   </script>
 </body>
 </html>

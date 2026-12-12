@@ -1,5 +1,5 @@
-const CACHE_NAME = 'persawi-media-v2';
-const API_CACHE = 'persawi-api-v1';
+const CACHE_NAME = 'persawi-media-v3';
+const API_CACHE = 'persawi-api-v2';
 const SHELL = [
   './',
   'index.html',
@@ -25,6 +25,12 @@ const CACHEABLE_API = [
   'getRundown',
   'getMedia'
 ];
+
+self.addEventListener('message', function (event) {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
 
 self.addEventListener('install', function (event) {
   event.waitUntil(
@@ -62,7 +68,7 @@ self.addEventListener('fetch', function (event) {
     const action = url.searchParams.get('action');
     if (action && CACHEABLE_API.indexOf(action) !== -1) {
       event.respondWith(
-        fetch(request).then(function (response) {
+        fetch(request, { cache: 'no-store' }).then(function (response) {
           if (response && response.ok) {
             const copy = response.clone();
             caches.open(API_CACHE).then(function (cache) {
@@ -84,7 +90,7 @@ self.addEventListener('fetch', function (event) {
     }
     // Non-cacheable API: network only, fail gracefully
     event.respondWith(
-      fetch(request).catch(function () {
+      fetch(request, { cache: 'no-store' }).catch(function () {
         return new Response(JSON.stringify({ status: 'error', message: 'Offline' }), {
           status: 200,
           headers: { 'Content-Type': 'application/json' }
@@ -97,7 +103,7 @@ self.addEventListener('fetch', function (event) {
   // Navigation: network-first with cache fallback
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request).then(function (response) {
+      fetch(request, { cache: 'no-store' }).then(function (response) {
         const copy = response.clone();
         caches.open(CACHE_NAME).then(function (cache) { cache.put(request, copy); });
         return response;
@@ -113,7 +119,7 @@ self.addEventListener('fetch', function (event) {
   // config.js, sw.js: network-first
   if (url.pathname.endsWith('/config.js') || url.pathname.endsWith('/sw.js')) {
     event.respondWith(
-      fetch(request).then(function (response) {
+      fetch(request, { cache: 'no-store' }).then(function (response) {
         const copy = response.clone();
         caches.open(CACHE_NAME).then(function (cache) { cache.put(request, copy); });
         return response;
